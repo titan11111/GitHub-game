@@ -1,0 +1,850 @@
+[
+ {
+  "id": "Kakaricho",
+  "gender": "male",
+  "age": 54,
+  "height": 0.62,
+  "tall": 1.73,
+  "muscle": 0.5,
+  "weight": 0.58,
+  "skin": "middleage_asian_male",
+  "brow": "eyebrow012",
+  "lash": "eyelashes01",
+  "shape": {
+   "eyes/*-eye-bag-incr": 0.6,
+   "mouth/mouth-laugh-lines-in": 0.5,
+   "head/head-square": 0.35,
+   "eyes/*-eye-height2-decr": 0.35,
+   "nose/nose-scale-horiz-incr": 0.2,
+   "mouth/mouth-angles-down": 0.25
+  },
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    1.25,
+    1.25,
+    1.35
+   ]
+  },
+  "recolor": "black",
+  "hair": {
+   "id": "short01",
+   "tint": [
+    0.62,
+    0.6,
+    0.6
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.28,
+    0.27
+   ]
+  },
+  "props": [
+   "lanyard",
+   "watch",
+   "torch"
+  ],
+  "face_fit": {
+   "img": "faces/face_kakaricho.png",
+   "pts": [
+    [
+     515,
+     738
+    ],
+    [
+     690,
+     733
+    ],
+    [
+     602,
+     690
+    ],
+    [
+     605,
+     738
+    ],
+    [
+     872,
+     732
+    ],
+    [
+     1040,
+     735
+    ],
+    [
+     952,
+     690
+    ],
+    [
+     957,
+     735
+    ],
+    [
+     675,
+     960
+    ],
+    [
+     900,
+     960
+    ],
+    [
+     785,
+     988
+    ],
+    [
+     645,
+     1117
+    ],
+    [
+     932,
+     1112
+    ],
+    [
+     785,
+     1088
+    ],
+    [
+     785,
+     1110
+    ],
+    [
+     785,
+     1152
+    ],
+    [
+     785,
+     1372
+    ],
+    [
+     412,
+     1112
+    ],
+    [
+     1145,
+     1112
+    ],
+    [
+     385,
+     735
+    ],
+    [
+     1155,
+     735
+    ]
+   ]
+  },
+  "motion": {
+   "arm": 32,
+   "grip": true,
+   "posture": "slouch",
+   "special": "point",
+   "walk": {
+    "style": "steady",
+    "lean": 4
+   }
+  }
+ },
+ {
+  "id": "Keiri",
+  "gender": "female",
+  "mix": 0.14,
+  "age": 36,
+  "height": 0.57,
+  "tall": 1.66,
+  "muscle": 0.45,
+  "weight": 0.38,
+  "skin": "young_asian_female",
+  "brow": "eyebrow005",
+  "lash": "eyelashes02",
+  "glasses": true,
+  "shape": {
+   "head/head-oval": 0.6,
+   "chin/chin-width-decr": 0.3,
+   "cheek/*-cheek-bones-incr": 0.4,
+   "mouth/mouth-scale-horiz-decr": 0.2,
+   "mouth/mouth-upperlip-volume-incr": 0.4,
+   "mouth/mouth-lowerlip-volume-incr": 0.3,
+   "eyes/*-eye-scale-incr": 0.35,
+   "head/head-scale-horiz-decr": 0.3,
+   "neck/neck-scale-horiz-decr": 0.4,
+   "chin/chin-jaw-drop-decr": 0.3,
+   "nose/nose-scale-horiz-decr": 0.4,
+   "eyes/*-eye-corner2-up": 0.4
+  },
+  "outfit": {
+   "id": "toigo_female_double-breasted_suit",
+   "tint": [
+    0.95,
+    0.95,
+    1.0
+   ]
+  },
+  "recolor": "charcoal",
+  "hair": {
+   "id": "rehmanpolanski_hair_bun_brown",
+   "tint": [
+    0.3,
+    0.26,
+    0.25
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.25,
+    0.25,
+    0.27
+   ]
+  },
+  "props": [
+   "arm_cover",
+   "pen",
+   "calculator"
+  ],
+  "face_fit": {
+   "img": "faces/face_keiri.png",
+   "pts": [
+    [
+     505,
+     715
+    ],
+    [
+     682,
+     738
+    ],
+    [
+     600,
+     682
+    ],
+    [
+     603,
+     738
+    ],
+    [
+     868,
+     737
+    ],
+    [
+     1045,
+     713
+    ],
+    [
+     945,
+     682
+    ],
+    [
+     945,
+     738
+    ],
+    [
+     690,
+     945
+    ],
+    [
+     862,
+     945
+    ],
+    [
+     778,
+     985
+    ],
+    [
+     650,
+     1092
+    ],
+    [
+     908,
+     1090
+    ],
+    [
+     778,
+     1062
+    ],
+    [
+     778,
+     1095
+    ],
+    [
+     778,
+     1148
+    ],
+    [
+     778,
+     1303
+    ],
+    [
+     470,
+     1092
+    ],
+    [
+     1085,
+     1092
+    ],
+    [
+     415,
+     720
+    ],
+    [
+     1125,
+     720
+    ]
+   ]
+  },
+  "motion": {
+   "posture": "straight",
+   "special": "glasses",
+   "walk": {
+    "style": "brisk",
+    "lean": 1.5
+   }
+  }
+ },
+ {
+  "id": "Uketsuke",
+  "gender": "female",
+  "mix": 0.04,
+  "age": 25,
+  "height": 0.54,
+  "tall": 1.58,
+  "muscle": 0.45,
+  "weight": 0.42,
+  "skin": "young_asian_female",
+  "brow": "eyebrow001",
+  "lash": "eyelashes03",
+  "eye": "brown",
+  "shape": {
+   "head/head-round": 0.4,
+   "eyes/*-eye-scale-incr": 0.45,
+   "neck/neck-scale-horiz-decr": 0.3,
+   "nose/nose-scale-horiz-decr": 0.35,
+   "head/head-scale-horiz-decr": 0.2,
+   "mouth/mouth-angles-up": 0.6,
+   "chin/chin-height-decr": 0.3,
+   "nose/nose-scale-vert-decr": 0.2
+  },
+  "outfit": {
+   "id": "toigo_female_suit",
+   "tint": [
+    1,
+    1.15,
+    1.75
+   ]
+  },
+  "recolor": "navy",
+  "hair": {
+   "id": "toigo_blunt_bob_with_bangs",
+   "tint": [
+    0.5,
+    0.36,
+    0.29
+   ]
+  },
+  "shoes": {
+   "id": "shoes03",
+   "tint": [
+    0.4,
+    0.4,
+    0.45
+   ]
+  },
+  "props": [
+   "scarf",
+   "headset",
+   "stockings"
+  ],
+  "face_fit": {
+   "img": "faces/face_uketsuke.png",
+   "pts": [
+    [
+     497,
+     692
+    ],
+    [
+     680,
+     716
+    ],
+    [
+     592,
+     652
+    ],
+    [
+     597,
+     716
+    ],
+    [
+     870,
+     714
+    ],
+    [
+     1050,
+     692
+    ],
+    [
+     945,
+     652
+    ],
+    [
+     945,
+     716
+    ],
+    [
+     682,
+     925
+    ],
+    [
+     876,
+     925
+    ],
+    [
+     780,
+     965
+    ],
+    [
+     622,
+     1048
+    ],
+    [
+     938,
+     1043
+    ],
+    [
+     778,
+     1036
+    ],
+    [
+     780,
+     1073
+    ],
+    [
+     780,
+     1130
+    ],
+    [
+     780,
+     1325
+    ],
+    [
+     430,
+     1050
+    ],
+    [
+     1113,
+     1050
+    ],
+    [
+     388,
+     700
+    ],
+    [
+     1155,
+     700
+    ]
+   ]
+  },
+  "motion": {
+   "posture": "feet_together",
+   "idle": "hands_front",
+   "special": "headset",
+   "walk": {
+    "style": "light",
+    "lean": 1,
+    "step": 0.74
+   }
+  }
+ },
+ {
+  "id": "Shinjin",
+  "gender": "male",
+  "mix": 0.05,
+  "age": 24,
+  "height": 0.6,
+  "tall": 1.71,
+  "muscle": 0.42,
+  "weight": 0.42,
+  "skin": "young_asian_male",
+  "brow": "eyebrow004",
+  "lash": "eyelashes01",
+  "shape": {
+   "head/head-oval": 0.3
+  },
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    1.3,
+    1.3,
+    1.35
+   ]
+  },
+  "recolor": "gray",
+  "hair": {
+   "id": "short02",
+   "tint": [
+    0.5,
+    0.42,
+    0.37
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.45,
+    0.32,
+    0.25
+   ]
+  },
+  "props": [
+   "lanyard"
+  ],
+  "face_fit": {
+   "img": "faces/face_shinjin.png",
+   "pts": [
+    [
+     535,
+     718
+    ],
+    [
+     694,
+     738
+    ],
+    [
+     612,
+     680
+    ],
+    [
+     612,
+     745
+    ],
+    [
+     874,
+     736
+    ],
+    [
+     1030,
+     716
+    ],
+    [
+     945,
+     680
+    ],
+    [
+     945,
+     745
+    ],
+    [
+     688,
+     940
+    ],
+    [
+     880,
+     940
+    ],
+    [
+     783,
+     975
+    ],
+    [
+     655,
+     1106
+    ],
+    [
+     912,
+     1105
+    ],
+    [
+     785,
+     1060
+    ],
+    [
+     785,
+     1102
+    ],
+    [
+     785,
+     1155
+    ],
+    [
+     785,
+     1350
+    ],
+    [
+     443,
+     1102
+    ],
+    [
+     1103,
+     1102
+    ],
+    [
+     402,
+     718
+    ],
+    [
+     1148,
+     718
+    ]
+   ]
+  },
+  "motion": {
+   "posture": "straight",
+   "special": "point",
+   "walk": {
+    "style": "easy",
+    "lean": 1.5
+   }
+  }
+ },
+ {
+  "id": "ShainA",
+  "role": "seat",
+  "gender": "male",
+  "age": 58,
+  "height": 0.5,
+  "tall": 1.68,
+  "muscle": 0.4,
+  "weight": 0.68,
+  "skin": "middleage_asian_male",
+  "brow": "eyebrow004",
+  "lash": "eyelashes01",
+  "shape": {
+   "head/head-round": 0.6,
+   "eyes/*-eye-bag-incr": 0.9,
+   "mouth/mouth-laugh-lines-in": 0.8
+  },
+  "outfit": {
+   "id": "toigo_male_double-breasted_suit",
+   "tint": [
+    1.1,
+    0.95,
+    0.75
+   ]
+  },
+  "hair": {
+   "id": "short01",
+   "tint": [
+    1.9,
+    1.9,
+    1.95
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.28,
+    0.27
+   ]
+  }
+ },
+ {
+  "id": "ShainB",
+  "role": "seat",
+  "gender": "female",
+  "mix": 0.1,
+  "age": 31,
+  "height": 0.52,
+  "tall": 1.6,
+  "muscle": 0.4,
+  "weight": 0.45,
+  "skin": "young_asian_female",
+  "brow": "eyebrow010",
+  "lash": "eyelashes02",
+  "shape": {
+   "head/head-oval": 0.4,
+   "eyes/*-eye-bag-incr": 0.7
+  },
+  "outfit": {
+   "id": "toigo_female_suit",
+   "tint": [
+    1.5,
+    1.35,
+    1.2
+   ]
+  },
+  "hair": {
+   "id": "ponytail01",
+   "tint": [
+    0.4,
+    0.33,
+    0.3
+   ]
+  },
+  "shoes": {
+   "id": "shoes04",
+   "tint": [
+    0.4,
+    0.4,
+    0.45
+   ]
+  }
+ },
+ {
+  "id": "Gicho",
+  "role": "boss",
+  "gender": "male",
+  "age": 70,
+  "height": 0.9,
+  "tall": 2.75,
+  "muscle": 0.3,
+  "weight": 0.12,
+  "skin": "old_asian_male",
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    0.8,
+    0.75,
+    0.85
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.28,
+    0.27
+   ]
+  }
+ },
+ {
+  "id": "GichoHito",
+  "gender": "male",
+  "age": 60,
+  "height": 0.62,
+  "tall": 1.72,
+  "muscle": 0.36,
+  "weight": 0.34,
+  "skin": "old_asian_male",
+  "brow": "eyebrow012",
+  "lash": "eyelashes01",
+  "shape": {
+   "eyes/*-eye-bag-incr": 0.7,
+   "mouth/mouth-laugh-lines-in": 0.5,
+   "head/head-oval": 0.4
+  },
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    0.8,
+    0.75,
+    0.85
+   ]
+  },
+  "hair": {
+   "id": "short01",
+   "tint": [
+    1.9,
+    1.9,
+    1.95
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.28,
+    0.27
+   ]
+  },
+  "face_fit": {
+   "img": "faces/face_gicho.png",
+   "pts": [
+    [
+     510,
+     745
+    ],
+    [
+     694,
+     742
+    ],
+    [
+     612,
+     700
+    ],
+    [
+     612,
+     752
+    ],
+    [
+     858,
+     745
+    ],
+    [
+     1040,
+     742
+    ],
+    [
+     942,
+     700
+    ],
+    [
+     942,
+     752
+    ],
+    [
+     685,
+     985
+    ],
+    [
+     882,
+     985
+    ],
+    [
+     785,
+     1010
+    ],
+    [
+     648,
+     1135
+    ],
+    [
+     932,
+     1133
+    ],
+    [
+     785,
+     1122
+    ],
+    [
+     785,
+     1145
+    ],
+    [
+     785,
+     1185
+    ],
+    [
+     785,
+     1392
+    ],
+    [
+     452,
+     1135
+    ],
+    [
+     1097,
+     1135
+    ],
+    [
+     402,
+     745
+    ],
+    [
+     1140,
+     745
+    ]
+   ]
+  },
+  "motion": {
+   "posture": "slouch",
+   "idle": "hands_front",
+   "special": "point",
+   "walk": {
+    "style": "calm",
+    "lean": 3
+   }
+  }
+ }
+]
