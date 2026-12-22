@@ -101,5 +101,7 @@ body:has(#talk:not(.hide)) #deck>div,body:has(#pick:not(.hide)) #deck>div{opacit
 <div id="pick" class="hide"></div>
 <div id="cut"><span></span></div><div id="black"></div>
 <div id="end" class="hide"><h2></h2><p></p><button>もう一度</button></div>
+<script>// 3D表示に対応していない、または部品を読めなかったときの案内
+(()=>{ const say=t=>{ const b=document.querySelector('#start span'); if(b&&document.querySelector('#start').disabled)b.textContent=t }; let ok=false; try{ ok=!!document.createElement('canvas').getContext('webgl2') }catch(e){} if(!ok)say('このブラウザは3D表示に対応していません'); else addEventListener('error',()=>say('読み込みに失敗しました。開き直してください'),true) })();</script>
 <script type="module" src="game.js"></script>
 </body></html>
