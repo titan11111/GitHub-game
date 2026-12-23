@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>怪異対策課 第二話（仮）</title>
+<meta name="claude:search" content="怪異対策課 第二話（題名は仮）。夕焼けの総務フロアを4人で歩き、来客カード・台車の車輪・暦の日付・回転ハンドルで謎を解き、付箋まみれの怪異「あの人」が抱えた仕事を持ち主に返す3D謎解きアドベンチャー。スマホとPCで遊べる。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="残業ゼロの総務フロアで、全部を1人で引き受ける怪異に、付箋を返して回る3D謎解きアドベンチャー。">
+<meta property="og:title" content="怪異対策課 第二話"><meta property="og:description" content="電話は全部1コールで止まる。社員はみんな手ぶらで笑っている。定時までに、あの人を帰らせろ。"><meta property="og:type" content="website"><meta property="og:url" content="https://titan11111.github.io/GitHub-game/376-kaii-taisakuka-2/"><meta property="og:image" content="https://titan11111.github.io/GitHub-game/376-kaii-taisakuka-2/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0c10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="fc-ios-controller.css">
+<style>
+:root{--ph:0px;color-scheme:dark;--ink:#f3ecdc;--red:#d8261c;--lamp:#ffb45e;--night:#0b0c10}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;left:0;top:0;width:100%;height:calc(100dvh - var(--ph));display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.hide{display:none!important}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,6vw) max(32px,6vh);background:linear-gradient(0deg,#0b0c10f2 0,#0b0c1099 38%,#0b0c1000 70%)}
+#title h1{font:400 clamp(46px,12.5vw,104px)/1 "Dela Gothic One",sans-serif;margin:0;text-shadow:0 4px 0 #000}
+#title h2{font-size:clamp(18px,4.6vw,28px);margin:.5em 0 0;font-weight:900}
+#title h2 b{background:var(--red);padding:.1em .5em;margin-right:.5em;font-weight:900}
+#title p{margin:.5em 0 1.1em;max-width:32em;font-weight:500;font-size:15px}
+#start{align-self:flex-start;background:var(--ink);color:#17130d;font-weight:900;font-size:19px;padding:13px 34px;min-width:220px;position:relative;overflow:hidden}
+#start i{position:absolute;inset:0 auto 0 0;width:0;background:var(--lamp);z-index:0}#start span{position:relative}
+#credit{display:block;margin-top:14px;font-size:12px;line-height:1.55;font-weight:500;color:#cfc7b6;max-width:62em}
+#hud{position:fixed;inset:0 0 var(--ph);pointer-events:none}
+#hud button{pointer-events:auto}
+#goal{position:absolute;top:12px;left:12px;max-width:min(calc(100vw - 172px),420px);font-size:15px;line-height:1.45;background:#0b0c10cc;padding:8px 14px;border-left:5px solid var(--red)}
+#clock{position:absolute;top:12px;right:64px;font:400 24px/1 "Dela Gothic One";padding:9px 12px;background:#0b0c10cc;color:var(--lamp)}
+#snd{position:absolute;top:12px;right:12px;width:44px;height:44px;background:#0b0c10cc;display:grid;place-items:center}
+#party{position:absolute;left:12px;top:88px;display:flex;flex-direction:column;gap:6px}
+#party div{font-size:14px;line-height:1;padding:9px 12px;background:#0b0c1099;color:#b9b3a6;width:max-content}
+#party div.on{background:var(--ink);color:#17130d;font-weight:900}
+#act,#swap{position:absolute;border-radius:50%;font-weight:900;background:#0b0c10b8;border:3px solid var(--ink)!important}
+#act{right:22px;bottom:34px;width:92px;height:92px;font-size:19px}
+#swap{right:122px;bottom:22px;width:72px;height:72px;font-size:16px}
+#act.can{background:var(--red)}
+#tag{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#17130d;font-size:15px;font-weight:900;padding:4px 12px;white-space:nowrap}
+#tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink)}
+.bub{position:absolute;transform:translate(-50%,-100%);font-size:14px;background:#0b0c10d9;color:var(--lamp);padding:3px 10px;white-space:nowrap}
+#talk{position:fixed;left:50%;bottom:max(14px,2.5vh);transform:translateX(-50%);width:min(760px,calc(100% - 24px));min-height:136px;background:#0b0c10ec;padding:20px 22px 20px;text-align:left;border-top:4px solid var(--red)}
+#talk b{position:absolute;left:14px;top:-20px;background:var(--red);padding:2px 16px;font-weight:900;font-size:17px}
+#talk p{margin:4px 0 0;font-size:clamp(16px,4.4vw,20px);line-height:1.65;min-height:3.3em;white-space:pre-line}
+#talk i{position:absolute;right:18px;bottom:8px;color:var(--lamp);font-style:normal;animation:n 1s infinite}@keyframes n{50%{transform:translateY(4px)}}
+#pick{position:fixed;left:50%;bottom:max(14px,2.5vh);transform:translateX(-50%);width:min(760px,calc(100% - 24px));display:grid;gap:8px}
+#pick h3{margin:0;font-size:16px;background:#0b0c10e6;padding:8px 14px;border-left:5px solid var(--red)}
+#pick .row{display:grid;grid-template-columns:78px 1fr 1fr;gap:6px;align-items:stretch}
+#pick .who{display:grid;place-items:center;background:#0b0c10e6;font-size:15px;color:var(--lamp)}
+#pick button{background:var(--ink);color:#17130d;font-weight:900;font-size:16px;min-height:52px;padding:6px 8px;line-height:1.25}
+#pick button small{display:block;font-size:13px;font-weight:700;color:#6b4a22}
+#pick button.key{background:var(--red);color:#fff}#pick button.key small{color:#ffd9c9}
+#pick .tired button{opacity:.42}
+#pick.free .row{grid-template-columns:1fr}
+#cut{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .15s}
+#cut span{font:400 clamp(40px,13vw,130px)/1.05 "Dela Gothic One";text-align:center;text-shadow:0 0 30px #000,0 6px 0 #000;transform:rotate(-4deg)}
+#black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 max(24px,8vw);background:linear-gradient(90deg,#0b0c10f0,#0b0c1080)}
+#end h2{font:400 clamp(36px,10vw,76px)/1.1 "Dela Gothic One";margin:0 0 .3em}#end p{max-width:30em;margin:0 0 1em;white-space:pre-line}
+#end button{background:var(--ink);color:#17130d;font-weight:900;font-size:18px;padding:12px 30px;min-height:48px}
+#end .next,#title .ep{display:inline-block;color:var(--ink);font-weight:900;text-decoration:none}
+#end .next{background:var(--red);color:#fff;font-size:18px;padding:13px 30px;min-height:48px;margin:0 0 12px}
+#title .ep{font-size:15px;line-height:1.3;padding:14px 0;margin-top:4px;border-bottom:2px solid var(--red);align-self:flex-start}
+#end .next:focus-visible,#title .ep:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+body.touch #hold{bottom:calc(var(--ph)*.3)}body.touch:has(#hold:not(.hide)) #deck>div{opacity:0;pointer-events:none}
+/* 操作盤：スマホは画面の下25%（共通部品 fc-ios-controller） */
+body.touch.playing{--ph:25dvh}
+#deck{display:none;--fc-shell:#2b2f37;--fc-shell-lo:#1b1e24;--fc-shell-line:#d8261c;--fc-dpad:#0f1114;--fc-dpad-hi:#3a3f49;--fc-a:#d8261c;--fc-a-lo:#8e130c;--fc-b:#e9a63c;--fc-b-lo:#a86d16;--fc-sys:#4a505b;--fc-sys-lo:#2b2f36;box-shadow:none}
+body.touch.playing #deck{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--ph)}
+#deck .fc-dpad-wrap,#deck .fc-ab{min-width:0;min-height:0}
+#deck .fc-ab{width:auto;height:100%;display:flex;gap:14px;align-items:center;padding-bottom:14px}
+#deck .fc-abbtn{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:clamp(52px,17vmin,78px);height:clamp(52px,17vmin,78px)}
+#deck .fc-abbtn-b{transform:translateY(12px)}#deck .fc-abbtn-a{transform:translateY(-8px)}
+#deck .fc-abbtn i{font:900 22px/1 "Zen Kaku Gothic New",sans-serif;color:#fff}
+#deck .fc-abbtn::after{content:attr(data-cap);position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font:900 13px/1 "Zen Kaku Gothic New",sans-serif;color:var(--ink);white-space:nowrap}
+#deck .fc-abbtn.ready{box-shadow:0 0 0 3px #fff,0 0 22px #ff6a4a}
+#deck .fc-sysbtn{width:74px;height:48px;border-radius:12px;font:900 13px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--ink)}
+body.touch #act,body.touch #swap,body.touch #snd,body.touch #pauseBtn{display:none!important}body.touch #clock{right:12px}
+#pauseBtn{position:absolute;top:62px;right:12px;width:44px;height:44px;background:#0b0c10cc;font-size:13px}
+#pause{position:fixed;inset:0;z-index:20;background:#0b0c10d9;display:grid;place-content:center;gap:12px;justify-items:stretch;text-align:center}
+#pause h2{margin:0 0 8px;font:400 34px/1.2 "Dela Gothic One",sans-serif}#pause button{background:var(--ink);color:#17130d;font-weight:900;font-size:18px;min-width:220px;min-height:52px}#pause #quit{background:#3a3f49;color:var(--ink)}
+#talk,#pick{z-index:5}
+body:has(#talk:not(.hide)) #deck>div,body:has(#pick:not(.hide)) #deck>div{opacity:0;pointer-events:none}
+@media(max-height:480px){#deck .fc-ab{padding-bottom:16px}#deck .fc-abbtn{width:54px;height:54px}#deck .fc-abbtn-b,#deck .fc-abbtn-a{transform:none}#deck .fc-abbtn::after{top:calc(100% + 4px);font-size:12px}#deck .fc-sysbtn{height:40px}#deck .fc-deck-center{flex-direction:row}}
+@media(max-height:480px){#party{top:70px}#act{width:78px;height:78px;bottom:18px}#swap{width:62px;height:62px;right:108px;bottom:12px}#talk{min-height:104px;padding:14px 20px}#talk p{min-height:2.6em;font-size:16px}#pick{gap:4px}#pick button{min-height:44px}}
+#pick .row.plain{grid-template-columns:1fr 1fr}#pick .row.plain:has(button:only-child){grid-template-columns:1fr}
+#insp{position:fixed;inset:0 0 var(--ph);z-index:12;touch-action:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(18px,4vh) 20px}
+#insp h3{margin:0;font:400 clamp(24px,6vw,38px)/1.2 "Dela Gothic One",sans-serif}#insp div{display:grid;gap:12px;justify-items:center;text-align:center}#insp p{margin:0;max-width:30em;background:#0b0c10b0;padding:8px 14px}
+#insp button,#paper button,#dial .go button{background:var(--ink);color:#17130d;font-weight:900;font-size:17px;min-height:48px;min-width:150px;padding:6px 20px}
+body.insp #hud{visibility:hidden}
+#paper,#dial{position:fixed;inset:0;z-index:12;background:#0b0c10d9;display:grid;place-content:center;justify-items:center;gap:14px}#paper canvas{width:min(92vw,68dvh);height:auto;box-shadow:0 10px 40px #000}
+#dial h3{margin:0;font-size:18px}#dial .nums{display:flex;gap:10px}#dial .nums div{display:grid;gap:6px;justify-items:center}#dial .nums b{font:400 52px/1 "Dela Gothic One";background:#e9e4d4;color:#17130d;width:66px;padding:12px 0;text-align:center}#dial .nums button{width:66px;height:48px;background:#3a3f49;font-size:18px}
+#dial .go{display:flex;gap:10px}#dial .go #dialNo{background:#3a3f49;color:var(--ink)}
+#hold{position:fixed;left:50%;bottom:calc(var(--ph) + 24px);transform:translateX(-50%);z-index:6;width:min(420px,86vw);min-height:64px;background:#0b0c10e0;border:3px solid var(--ink)!important;font-weight:900;font-size:17px;overflow:hidden;touch-action:none}#hold i{position:absolute;inset:0 auto 0 0;width:0;background:var(--red)}#hold span{position:relative}
+#book{position:absolute;right:12px;top:116px;width:212px;background:#f3ecdcf2;color:#2b2418;padding:9px 12px 10px;border-left:9px solid #33405c;font-size:13px;line-height:1.5}#book h3{margin:0 0 3px;font-size:13px}#book div{display:flex;justify-content:space-between;border-bottom:1px solid #c9bfa6}#book b{font-weight:900}#book b.ng{color:var(--red)}
+body.touch #book{top:62px;width:178px;font-size:12px}
+#memo{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) rotate(-2.5deg);background:#fae278;color:#2b2418;width:min(250px,60vw);padding:26px 16px;text-align:center;box-shadow:0 10px 26px #0007;display:grid;gap:8px}#memo b{font-size:20px;font-weight:900;line-height:1.3}#memo small{font-size:14px;font-weight:700}
+body.touch #memo{top:43%}
+#bag{display:grid;gap:8px;max-width:260px}#bag span{color:#b9b3a6;font-size:14px}#pause #bag button{background:#fae278;font-size:16px;min-height:46px}
+@media(max-height:480px){#memo{top:22%;left:26%;padding:14px 12px}#book{top:62px;width:190px;font-size:12px;line-height:1.35}#dial{gap:6px}#dial .nums b{font-size:36px;padding:6px 0}#dial .nums button{height:38px}}
+@media(prefers-reduced-motion:reduce){#talk i{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="title"><h1>怪異<br>対策課</h1><h2><b>第二話</b>（題名は次回）</h2>
+<p>電話は、全部1コールで止まる。社員はみんな、手ぶらで笑っている。定時までに、奥の席の「あの人」を帰らせろ。</p>
+<button id="start" disabled><i></i><span>読み込み中</span></button>
+<a class="ep" href="https://titan11111.github.io/GitHub-game/375-kaii-taisakuka/">第一話から遊ぶ</a>
+<small id="credit">声　VOICEVOX:雀松朱司（係長）／VOICEVOX:九州そら（経理）／VOICEVOX:春日部つむぎ（受付）／VOICEVOX:青山龍星（元議長）／VOICEVOX:白上虎太郎（新人）／VOICEVOX:四国めたん（あの人）／VOICEVOX:冥鳴ひまり（佐藤・伊藤）／VOICEVOX:玄野武宏（高橋・鈴木）／VOICEVOX:剣崎雌雄（語り）<br>歩き　CMU Graphics Lab Motion Capture Database</small></div>
+<div id="hud" class="hide"><div id="goal"></div><div id="clock">17:40</div><button id="snd" aria-label="音を切り替える">音</button><button id="pauseBtn" aria-label="一時停止">停止</button><div id="party"></div>
+<div id="book" class="hide"></div><div id="memo" class="hide"><b></b><small></small></div>
+<div id="tag" class="hide"></div><div id="bubs"></div>
+<button id="swap" class="hide">交代</button><button id="act">調べる</button></div>
+<!-- 操作盤 -->
+<section class="fc-control-deck" id="deck" aria-label="操作盤">
+<div class="fc-deck-left"><div class="fc-dpad-wrap" id="fc-dpad-wrap" aria-label="十字キー"><div class="fc-dpad" id="fc-dpad"><div class="fc-dpad-v"></div><div class="fc-dpad-h"></div><div class="fc-dpad-c"></div></div></div></div>
+<div class="fc-deck-center"><button type="button" class="fc-sysbtn" id="fc-btn-start" aria-label="ポーズ">ポーズ</button><button type="button" class="fc-sysbtn" id="fc-btn-select" aria-label="音を切り替える"><b>音</b></button></div>
+<div class="fc-deck-right"><div class="fc-ab"><button type="button" class="fc-abbtn fc-abbtn-b" id="fc-btn-b" data-cap="交代" aria-label="交代（B）"><i>B</i></button><button type="button" class="fc-abbtn fc-abbtn-a" id="fc-btn-a" data-cap="調べる" aria-label="調べる（A）"><i>A</i></button></div></div>
+</section>
+<div id="pause" class="hide" role="dialog" aria-label="一時停止"><h2>一時停止</h2><div id="bag"></div><button id="resume">つづける</button><button id="pmute">音を消す</button><button id="quit">タイトルへ戻る</button></div>
+<button id="talk" class="hide"><b></b><p></p><i>▼</i></button>
+<div id="pick" class="hide"></div>
+<div id="insp" class="hide"><h3></h3><div><p></p><button>とじる</button></div></div>
+<div id="paper" class="hide"><canvas width="1000" height="1080"></canvas><button>とじる</button></div>
+<div id="dial" class="hide"><h3>4桁の番号</h3><div class="nums"></div><div class="go"><button id="dialNo">やめる</button><button id="dialOk">開ける</button></div></div>
+<button id="hold" class="hide"><i></i><span>押し続けて、ハンドルを回す</span></button>
+<div id="cut"><span></span></div><div id="black"></div>
+<div id="end" class="hide"><h2></h2><p></p><button>もう一度</button></div>
+<script>// 3D表示に対応していない、または部品を読めなかったときの案内
+(()=>{ const say=t=>{ const b=document.querySelector('#start span'); if(b&&document.querySelector('#start').disabled)b.textContent=t }; let ok=false; try{ ok=!!document.createElement('canvas').getContext('webgl2') }catch(e){} if(!ok)say('このブラウザは3D表示に対応していません'); else addEventListener('error',()=>say('読み込みに失敗しました。開き直してください'),true) })();</script>
+<script type="module" src="game.js"></script>
+</body></html>
