@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .hide{display:none!important}
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,6vw) max(32px,6vh);background:linear-gradient(0deg,#0b0c10f2 0,#0b0c1099 38%,#0b0c1000 70%)}
-#title h1{font:400 clamp(46px,12.5vw,104px)/1 "Dela Gothic One",sans-serif;margin:0;text-shadow:0 4px 0 #000}
+#title h1{font:400 clamp(38px,min(12.5vw,19vh),104px)/1 "Dela Gothic One",sans-serif;margin:0;text-shadow:0 4px 0 #000}
 #title h2{font-size:clamp(18px,4.6vw,28px);margin:.5em 0 0;font-weight:900}
 #title h2 b{background:var(--red);padding:.1em .5em;margin-right:.5em;font-weight:900}
 #title p{margin:.5em 0 1.1em;max-width:32em;font-weight:500;font-size:15px}
@@ -77,7 +77,7 @@ body.touch #act,body.touch #swap,body.touch #snd,body.touch #pauseBtn{display:no
 #talk,#pick{z-index:5}
 body:has(#talk:not(.hide)) #deck>div,body:has(#pick:not(.hide)) #deck>div{opacity:0;pointer-events:none}
 @media(max-height:480px){#deck .fc-ab{padding-bottom:16px}#deck .fc-abbtn{width:54px;height:54px}#deck .fc-abbtn-b,#deck .fc-abbtn-a{transform:none}#deck .fc-abbtn::after{top:calc(100% + 4px);font-size:12px}#deck .fc-sysbtn{height:40px}#deck .fc-deck-center{flex-direction:row}}
-@media(max-height:480px){#party{top:70px}#act{width:78px;height:78px;bottom:18px}#swap{width:62px;height:62px;right:108px;bottom:12px}#talk{min-height:104px;padding:14px 20px}#talk p{min-height:2.6em;font-size:16px}#pick{gap:4px}#pick button{min-height:44px}}
+@media(max-height:480px){#title{padding-bottom:14px}#title p{margin:.3em 0 .6em;max-width:44em}#start{padding:8px 28px;font-size:17px}#credit{margin-top:6px;font-size:11px;line-height:1.4}#party{top:70px}#act{width:78px;height:78px;bottom:18px}#swap{width:62px;height:62px;right:108px;bottom:12px}#talk{min-height:104px;padding:14px 20px}#talk p{min-height:2.6em;font-size:16px}#pick{gap:4px}#pick button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#talk i{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>

@@ -1,0 +1,6 @@
+// 録った声を1つにまとめる。 node voice_pack.mjs <作品フォルダ>
+// voice_src/audio/<id>.mp3 または .wav → voice.bin と voice.js（wav は ffmpeg で軽くする）
+import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { root } from './lib.mjs';
+const L = JSON.parse(fs.readFileSync(path.join(root, 'voice_src/lines.json'))), dir = path.join(root, 'voice_src/audio'), VO = {}, AT = {}, B = []; let at = 0, miss = [];
+for (const q of L) { const m = path.join(dir, q.id + '.mp3'), w = path.join(dir, q.id + '.wav'); if (!fs.existsSync(m) && fs.existsSync(w)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', w, '-ac', '1', '-ar', '24000', '-b:a', '48k', m]); if (!fs.existsSync(m)) { miss.push(q.id); continue } const b = fs.readFileSync(m); VO[q.who + q.show] = q.id; AT[q.id] = [at, b.length]; at += b.length; B.push(b) }
+fs.writeFileSync(path.join(root, 'voice.bin'), Buffer.concat(B)); fs.writeFileSync(path.join(root, 'voice.js'), `// 声の対応表。tools/voice_pack.mjs が書き出す。クレジットは story.js の credit に書く\nexport const VO=${JSON.stringify(VO, null, 0)};\nexport const AT=${JSON.stringify(AT)};\n`); console.log(`${B.length}本、${(at / 1048576).toFixed(1)}MB`, miss.length ? '声がないもの：' + miss.join(' ') : '全部そろっている');

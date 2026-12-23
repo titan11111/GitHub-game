@@ -1,0 +1,7 @@
+// glbを軽くする。 node optimize.mjs <元のフォルダ> <出力フォルダ> [頂点を圧縮しないファイル名,...]
+// 準備：npm i @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
+// 骨の「逆バインド行列」をコードから直接使うモデル（頭の骨に絵を重ねるなど）は、3つ目に書いて頂点の圧縮から外す
+import fs from 'fs'; import path from 'path'; import { dep } from './lib.mjs';
+const [, , src, dst, raw = ''] = process.argv, { NodeIO } = await dep('@gltf-transform/core'), { ALL_EXTENSIONS } = await dep('@gltf-transform/extensions'), { dedup, prune, meshopt, textureCompress } = await dep('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder } = await dep('meshoptimizer'), sharp = (await dep('sharp')).default, skip = raw.split(',');
+await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); fs.mkdirSync(dst, { recursive: true }); let T = 0;
+for (const f of fs.readdirSync(src).filter(f => f.endsWith('.glb'))) { const a = path.join(src, f), b = path.join(dst, f), d = await io.read(a); await d.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 80, resize: [2048, 2048] }), ...(skip.includes(f) ? [] : [meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 10, quantizeTexcoord: 14 })])); await io.write(b, d); const n = fs.statSync(b).size; T += n; console.log(f, fs.statSync(a).size >> 10, '→', n >> 10, 'KB') } console.log('計', (T / 1048576).toFixed(1), 'MB');
