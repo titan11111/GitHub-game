@@ -22,7 +22,7 @@
 - 公開実体は20MB以下。元データと作る道具は TitanUnity100/Days/day133
 
 ## 素材とクレジット
-- 声：AivisSpeech:TANAKA、まお、ろてじん（匿名インタビュー風）、ろてじん（長老ボイス）（いずれも ACML 1.0）／VOICEVOX:黒沢冴白、剣崎雌雄、青山龍星、麒ヶ島宗麟、玄野武宏
+- 声：VOICEVOX と AivisSpeech（使った声の一覧は題名画面。AivisSpeech は ACML 1.0）
 - 注意：青山龍星の声は、企業が関わる形で使う場合に事前確認が必要
 - 楽器の音：FluidR3 GM（CC BY 3.0）。曲はすべて新しく作曲
 - 筆順データ：KanjiVG（CC BY-SA 3.0）　英字の読み取り：millirec（MIT）

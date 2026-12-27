@@ -15,6 +15,8 @@ export const SP={
  // 敵の技
  iwa:{n:'岩砕き',kind:'quake',pal:C.ice,mul:.85}, uma:{n:'鉄馬突進',kind:'rush',pal:C.iron}, tsu:{n:'銀閃・百突き',kind:'thrust',pal:C.iron}, kab:{n:'カバン大車輪',kind:'whirl',pal:C.wind}, ryu:{n:'霧龍・昇り杖',kind:'dragon',pal:C.mist}, tet:{n:'鉄山くだき',kind:'slam',pal:C.rock}, iai:{n:'正宗・影走り',kind:'iai',pal:C.shade}, hyo:{n:'ひょうたん弾',kind:'projectile',pal:C.sake}, chi:{n:'千鳥落とし',kind:'arc',pal:C.sake}, kon:{n:'火の玉根性',kind:'projectile',pal:C.oni}, bak:{n:'爆走',kind:'rush',pal:C.oni}, hyp:{n:'百歩拳',kind:'projectile',pal:C.sun}, rah:{n:'羅漢連打',kind:'rush',pal:C.sun}, kim:{n:'機密・一閃',kind:'iai',pal:C.shade}, ank:{n:'暗黒号令',kind:'quake',pal:C.shade}, onb:{n:'ちょうちん怨火',kind:'projectile',pal:C.mist}, kam:{n:'神隠し',kind:'iai',pal:C.mist}, uta:{n:'百鬼うたげ',kind:'dragon',pal:C.mist}, oni:{n:'鬼拳・百裂',kind:'fists',pal:C.oni,sup:1,mul:.8} };
 export const HSET={Gakusei:['quake','moon','fists','sun'],Joshi:['h_kab','h_tsm','h_kyo','h_ich'],Karate:['h_iwa','h_kaw','h_sos','h_nic'],Knight:['h_tsu','h_tat','h_sen','h_rai'],Shinobi:['h_iai','h_tsk','h_shu','h_yor'],Oni:['h_tet','h_tos','h_yog','h_fun'],Sennin:['h_ryu','h_kum','h_tsz','h_tur'],Suiken:['h_hyo','h_chi','h_sho','h_niz']};
+// 初めて技を出した時に止まらないよう、使う材質を先に準備する
+export const warmProps=()=>[rock(),crescent(C.moon),fist(C.steel),...Object.values(PROP).map(f=>f())];
 export const START={quake:'heavy',moon:'jump',fists:'win',sun:'win',projectile:'heavy',arc:'axe',rush:'dash',thrust:'dash',whirl:'heavy',dragon:'heavy',slam:'jump',iai:'crouch'};
 const keep=o=>{ o.traverse(n=>n.userData.keep=true); return o };
 // ---- 形
