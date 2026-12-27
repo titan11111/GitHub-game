@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {Weapon,WP} from './weapon.js'; import {bake,hull,KEYS} from './poses.js'; import {shiny} from './gfx.js';
+import {Weapon,WP,gear} from './weapon.js'; import {bake,hull,KEYS} from './poses.js'; import {shiny} from './gfx.js';
 import * as SK from 'three/addons/utils/SkeletonUtils.js';
 const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); ld.register(p=>{ p.textureLoader=new THREE.TextureLoader(p.options.manager); return {name:'IMG_ONLY'} }); /* blob:をfetchしない読み方にする（埋め込み表示でも動く） */ const cache={};
 // 公開版は軽くするため .glb.gz を読む（window.__GZ）
@@ -28,7 +28,7 @@ export class Actor{
   constructor(g,name){ this.name=name; this.o=new THREE.Group(); const m=this.m=SK.clone(g.scene); this.o.add(m); this.mix=new THREE.AnimationMixer(m); this.act={}; this.rest=g.rest; this.flip=false; this.stance=null; this.sw=0; this.tw=null; this.morphs=[]; this.fw={}; this.mood=''; this.t=Math.random()*9; this.blinkT=2; this.lip=0; this.mats=[];
     for(const a of g.animations)this.act[a.name.split('|').pop()]=this.mix.clipAction(a);
     m.traverse(n=>{ if(n.isMesh){ if(n.morphTargetDictionary){ lips(n); this.morphs.push(n) } if(/_Pack/.test(n.name)||/_Pack/.test(n.parent?.name))this.pack=/_Pack/.test(n.parent?.name)?n.parent:n } }); this.bone=k=>m.getObjectByName(k);
-    this.sh=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,opacity:.55,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})); this.sh.renderOrder=1; if(WP[name])this.wp=new Weapon(this); else if(this.act.f_idle)for(const k in KEYS){ const c=MC[name+'*'+k]??=bake(g,k); if(c)this.act[k]=this.mix.clipAction(c) } }
+    this.sh=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,opacity:.55,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})); this.sh.renderOrder=1; gear(this); if(WP[name])this.wp=new Weapon(this); else if(this.act.f_idle)for(const k in KEYS){ const c=MC[name+'*'+k]??=bake(g,k); if(c)this.act[k]=this.mix.clipAction(c) } }
   // 光のふちどり（c＝色、s＝秒）
   rim(c,s=.5){ if(this.wp||!this.act.crane)return; this.hl??=hull(this); this.hl.mat.color.set(c); this.rt=this.rs=s; for(const h of this.hl.L)h.visible=true }
   add(s){ s.add(this.o); s.add(this.sh); this.scene=s; return this }
