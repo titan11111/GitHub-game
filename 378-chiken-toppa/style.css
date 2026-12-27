@@ -137,3 +137,6 @@ body:has(#qz:not([hidden])) .quit{visibility:hidden}
 .sealed{background:#1c1c26!important;border-color:#ff3a5c!important}.sealed::before{content:'禁'!important;position:absolute;inset:0;display:grid;place-items:center;font:900 34px "Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#ff3a5c;z-index:5}.tipw b{color:#7af0c0}
 #ftip{position:fixed;z-index:4;left:50%;top:calc(118px + var(--st));transform:translate(-50%,-8px);width:max-content;max-width:min(86vw,560px);padding:9px 18px;background:#080a14e8;border-left:5px solid #ff5a7c;font:800 15px/1.5 var(--fb);color:#fff;text-align:left;opacity:0;pointer-events:none;transition:.25s}#ftip.on{opacity:1;transform:translate(-50%,0)}#ftip.k{border-color:#7af0c0;color:#d8ffec}@media (max-height:430px){#ftip{top:calc(74px + var(--st));font-size:13px;padding:5px 14px}}
 .sealed *{opacity:.15}.sealed{color:#0000!important}
+
+/* 通し確認で見つけた、縦画面のはみ出し */
+#hint{white-space:normal;width:max-content;max-width:92vw;text-align:center}.fb b{display:flex;white-space:nowrap}.fb.r b{justify-content:flex-end;gap:.2em}@media(max-width:480px){#ov table{font-size:12px}#ov td,#ov th{padding:7px 3px}}
