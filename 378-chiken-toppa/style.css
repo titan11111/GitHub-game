@@ -132,3 +132,8 @@ body.gon #qz:not(.side) .card:not(.pc){max-height:calc(100% - 100px)}
 @media (max-height:430px){body.penon #qz.side .card{margin-top:0;max-height:100%}body.penon #qz.side{padding-top:6px;padding-bottom:6px}.pen .pb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pen .pb button{font-size:13px;padding:4px 3px}.pen .pm{min-height:0}}
 body:has(#qz:not([hidden])) .quit{visibility:hidden}
 @media (max-width:560px){.pen .pb button:not(.hot){font-size:min(13px,3.25vw);padding:4px 0;letter-spacing:-.03em}}
+
+/* 封じられたボタン */
+.sealed{background:#1c1c26!important;border-color:#ff3a5c!important}.sealed::before{content:'禁'!important;position:absolute;inset:0;display:grid;place-items:center;font:900 34px "Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#ff3a5c;z-index:5}.tipw b{color:#7af0c0}
+#ftip{position:fixed;z-index:4;left:50%;top:calc(118px + var(--st));transform:translate(-50%,-8px);width:max-content;max-width:min(86vw,560px);padding:9px 18px;background:#080a14e8;border-left:5px solid #ff5a7c;font:800 15px/1.5 var(--fb);color:#fff;text-align:left;opacity:0;pointer-events:none;transition:.25s}#ftip.on{opacity:1;transform:translate(-50%,0)}#ftip.k{border-color:#7af0c0;color:#d8ffec}@media (max-height:430px){#ftip{top:calc(74px + var(--st));font-size:13px;padding:5px 14px}}
+.sealed *{opacity:.15}.sealed{color:#0000!important}
