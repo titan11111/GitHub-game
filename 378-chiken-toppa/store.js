@@ -7,11 +7,13 @@ export const Q=Object.fromEntries(D.q.map(q=>[q[0],{id:q[0],course:q[1],unit:q[2
 export const COURSE=D.courses, UNIT=D.units, MOVES=D.moves;
 export const learn=Object.assign({v:1,q:{},wins:{},clears:0,date:''},get(K1)||{});
 export const saveLearn=()=>put(K1,learn);
+// 問題を2倍にした時の引きつぎ：前の問題を全部正解ずみだった教科は、達成のままにする
+if(!learn.un){ learn.un={}; const no=id=>+id.slice(-2); if(Object.keys(learn.q).length&&!Object.keys(learn.q).some(id=>Q[id]&&!Q[id].pen&&no(id)>8))for(const c in D.courses){ const L=ALL.filter(q=>q.course===c&&!q.pen&&no(q.id)<=8); if(L.length&&L.every(q=>learn.q[q.id]?.[0]))learn.un[c]=1 } }
 // q[id]=[1回でも正解, 1回でも誤答, 回答回数]
 export function answer(id,ok){ const r=learn.q[id]??=[0,0,0]; r[ok?0:1]=1; r[2]++; saveLearn() }
 export const everWrong=()=>ALL.filter(q=>learn.q[q.id]?.[1]).map(q=>q.id);
 export function stats(course){ const L=ALL.filter(q=>!course||q.course===course), tried=L.filter(q=>learn.q[q.id]), ok=tried.filter(q=>learn.q[q.id][0]); return {all:L.length,tried:tried.length,ok:ok.length,rate:tried.length?Math.round(ok.length/tried.length*100):null} }
-export const courseDone=c=>{ const s=stats(c); return s.all>0&&s.ok===s.all };          // 0問の教科は決して達成にしない
+export const courseDone=c=>{ const s=stats(c); return !!learn.un?.[c]||s.all>0&&s.ok===s.all };          // 0問の教科は決して達成にしない
 export const unlocked=e=>!!learn.wins[e.id]&&!!e.course&&courseDone(e.course);
 // 登山の記録。小屋に泊まった時だけ書く。体力ゼロで消す（古い小屋から復活できない）
 export const loadAdv=()=>get(K2); export const saveAdv=a=>put(K2,a); export const clearAdv=()=>del(K2);
