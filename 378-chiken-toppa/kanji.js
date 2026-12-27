@@ -1,0 +1,21 @@
+// 手書き漢字の採点。お手本（KanjiVGの筆の道すじ）と1画ずつくらべる。書き順はちがっても形が合えば正解
+const N=12, len=s=>{ let d=0; for(let i=1;i<s.length;i++)d+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]); return d };
+export function resample(s,n=N){ const L=len(s); if(L<1e-6)return Array.from({length:n},()=>[...s[0]]); const o=[[...s[0]]],q=L/(n-1); let a=0,p=s[0]; for(let i=1;i<s.length&&o.length<n;){ const d=Math.hypot(s[i][0]-p[0],s[i][1]-p[1]); if(a+d>=q&&d>0){ const t=(q-a)/d; p=[p[0]+(s[i][0]-p[0])*t,p[1]+(s[i][1]-p[1])*t]; o.push([...p]); a=0 } else { a+=d; p=s[i]; i++ } } while(o.length<n)o.push([...s.at(-1)]); return o }
+// 位置と大きさをそろえる。横長・縦長はほどほどに直す
+export function norm(S){ let a=1e9,b=1e9,c=-1e9,d=-1e9; for(const s of S)for(const [x,y] of s){ a=Math.min(a,x); b=Math.min(b,y); c=Math.max(c,x); d=Math.max(d,y) } const w=c-a,h=d-b,m=Math.max(w,h,1e-6),sx=Math.max(w,m*.72),sy=Math.max(h,m*.72); return S.map(s=>s.map(([x,y])=>[(x-(a+c)/2)/sx,(y-(b+d)/2)/sy])) }
+const mid=s=>{ let x=0,y=0; for(const p of s){ x+=p[0]; y+=p[1] } return [x/s.length,y/s.length] };
+// 1画どうしのちがい：場所のずれ＋形のずれ。逆向きに書いた線は少しだけ減点
+function diff(u,r){ const cu=mid(u),cr=mid(r),pos=Math.hypot(cu[0]-cr[0],cu[1]-cr[1]); let f=0,b=0; for(let i=0;i<N;i++){ const x=r[i][0]-cr[0],y=r[i][1]-cr[1]; f+=Math.hypot(u[i][0]-cu[0]-x,u[i][1]-cu[1]-y); b+=Math.hypot(u[N-1-i][0]-cu[0]-x,u[N-1-i][1]-cu[1]-y) } return pos*.55+Math.min(f/N,b/N+.03) }
+// 割り当て（ハンガリー法）。a[i][j]、行≦列。戻り値は行ごとの列
+function assign(a){ const n=a.length,m=a[0].length,u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),w=Array(m+1).fill(0); for(let i=1;i<=n;i++){ p[0]=i; let j0=0; const mn=Array(m+1).fill(1e9),us=Array(m+1).fill(false); do{ us[j0]=true; const i0=p[j0]; let d=1e9,j1=0; for(let j=1;j<=m;j++)if(!us[j]){ const c=a[i0-1][j-1]-u[i0]-v[j]; if(c<mn[j]){ mn[j]=c; w[j]=j0 } if(mn[j]<d){ d=mn[j]; j1=j } } for(let j=0;j<=m;j++)if(us[j]){ u[p[j]]+=d; v[j]-=d } else mn[j]-=d; j0=j1 }while(p[j0]); do{ const j1=w[j0]; p[j0]=p[j1]; j0=j1 }while(j0) } const r=Array(n); for(let j=1;j<=m;j++)if(p[j])r[p[j]-1]=j-1; return r }
+// くらべた結果：c＝平均のちがい、mx＝いちばんちがう画、bad＝その番号、ord＝書き順が同じか
+function same(u,r){ const n=r.length,a=u.map(x=>r.map(y=>diff(x,y))); let q=assign(a); const id=a.reduce((s,x,i)=>s+x[i],0),best=q.reduce((s,j,i)=>s+a[i][j],0); if(id<best+.02*n)q=q.map((_,i)=>i); let c=0,mx=0,bad=0; q.forEach((j,i)=>{ c+=a[i][j]; if(a[i][j]>mx){ mx=a[i][j]; bad=j } }); return {c:c/n,mx,bad,ord:q.every((j,i)=>j===i),q} }
+const joins=(S,k)=>{ let L=[S.map((x,i)=>({p:x,m:[i]}))]; for(;k-->0;)L=L.flatMap(s=>s.slice(1).map((_,i)=>[...s.slice(0,i),{p:[...s[i].p,...s[i+1].p],m:[...s[i].m,...s[i+1].m]},...s.slice(i+2)])); return L };
+// つながった線が、もとの2画の書き始めから書き終わりまで本当に通っているか（1画書き忘れただけの字を通さない）
+const full=(j,one)=>{ const a=j.p[0],z=j.p.at(-1),s=one[0],e=one.at(-1),L=len(j.p),t=Math.min(.16,.045+L*.16),l=len(one); return Math.hypot(a[0]-s[0],a[1]-s[1])<t&&Math.hypot(z[0]-e[0],z[1]-e[1])<t&&l>L*.78&&l<L*1.4 };
+export function compare(U,R){ const n=R.length,k=U.length,d=n-k,ns=S=>norm(S.map(s=>resample(s,48))).map(s=>resample(s)); if(!d)return {n,k,...same(ns(U),norm(R))}; if(Math.abs(d)>2||Math.min(n,k)<2)return {n,k,c:9,mx:9,bad:0};
+  // 画数がちがう：となりの2画が続け字でつながった（または切れた）と考えて合わせてみる
+  let b=null; if(d>0){ const u=ns(U); const R1=norm(R); for(const r of joins(R1,d)){ const x=same(u,r.map(o=>resample(resample(o.p,48)))); if(!x.q.every((j,i)=>r[j].m.length<2||full(r[j],u[i])))continue; if(!b||x.c<b.c)b=x } } else { const r=norm(R); const u1=ns(U); for(const v of joins(u1,-d)){ const x=same(v.map(o=>resample(resample(o.p,48))),r); if(!x.q.every((j,i)=>v[i].m.length<2||full(v[i],r[j])))continue; if(!b||x.c<b.c)b=x } } return {n,k,...(b??{c:9,mx:9,bad:0}),ord:true} }
+const dec=(t,i)=>t.charCodeAt(i)-40; export function decode(t){ return t.split('!').map(s=>{ const o=[]; for(let i=0;i<s.length;i+=2)o.push([dec(s,i)/80,dec(s,i+1)/80]); return resample(o) }) }
+export const LIM={c:.145,mx:.41,jc:.13,jx:.34};
+export function judge(U,R,rivals=[]){ const a=compare(U,R),j=a.n!==a.k; let ok=a.c<(j?LIM.jc:LIM.c)&&a.mx<(j?LIM.jx:LIM.mx),why=ok?'':a.k<a.n?'few':a.k>a.n?'many':'shape',like=null; if(ok)for(const [ch,S] of rivals){ if(Math.abs(S.length-U.length)>(j?1:0))continue; const b=compare(U,S); if(b.c<a.c-.004){ ok=false; why='like'; like=ch; break } } return {ok,...a,why,like} }

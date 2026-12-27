@@ -1,0 +1,40 @@
+// 人物。real-human-3d-forge の人物に TITAN の格闘モーションを着せた glb を読む
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {Weapon,WP} from './weapon.js';
+import * as SK from 'three/addons/utils/SkeletonUtils.js';
+const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); ld.register(p=>{ p.textureLoader=new THREE.TextureLoader(p.options.manager); return {name:'IMG_ONLY'} }); /* blob:をfetchしない読み方にする（埋め込み表示でも動く） */ const cache={};
+// 公開版は軽くするため .glb.gz を読む（window.__GZ）
+const file=n=>window.__GZ?fetch(`models/${n}.glb.gz`).then(r=>{ if(!r.ok)throw Error('model '+n); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() }).then(b=>ld.parseAsync(b,'')):ld.loadAsync(`models/${n}.glb`);
+export const load=n=>cache[n]??=file(n).then(g=>{ g.scene.traverse(n=>{ if(n.isMesh)fix(n) }); for(const a of g.animations)a.tracks=a.tracks.filter(t=>!/(Jaw|LeftEye|RightEye)\./.test(t.name)); return g });
+function fix(n){ const q=n.material,k=q.name; n.frustumCulled=false; if(n.isSkinnedMesh)n.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),4); n.receiveShadow=true; n.castShadow=!/Brows|Lashes|Eyes/.test(k); const solid=(a,s)=>{ q.transparent=false; q.depthWrite=true; q.alphaTest=a; q.side=s };
+  if(/_Hair/.test(k)){ solid(.38,THREE.DoubleSide); q.roughness=.5 } else if(/_Suit|_Pants/.test(k)){ solid(.4,THREE.DoubleSide); q.shadowSide=THREE.BackSide; q.roughness=Math.max(.8,q.roughness); if(/^Karate/.test(k))q.color.setScalar(.72) } else if(/Teeth/.test(k))solid(.4,THREE.FrontSide); else if(/Brows|Lashes/.test(k)){ q.transparent=true; q.depthWrite=false; q.alphaTest=.04; q.side=THREE.DoubleSide } else if(/Eyes/.test(k)){ q.transparent=true; q.depthWrite=false; q.alphaTest=.02; q.roughness=.15 } else if(!q.map)q.side=THREE.DoubleSide }
+let blob; const blobTex=()=>{ if(blob)return blob; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32); q.addColorStop(0,'#000f'); q.addColorStop(.4,'#000a'); q.addColorStop(1,'#0000'); g.fillStyle=q; g.fillRect(0,0,64,64); return blob=new THREE.CanvasTexture(c) };
+import {mouth} from './audio.js';
+const VOW=[[1,0,0],[.9,.1,0],[.38,.9,0],[.34,0,.9],[.62,.6,0],[.66,0,.8],[.05,0,0]]; // あ あ い う え お ん
+// 口の形を2つ足す。talk（口をあける）の動きから口の場所を見つけて、横に広げる／すぼめて前へ出す
+function lips(n){ const D=n.morphTargetDictionary,g=n.geometry,P=g.attributes.position,L=g.morphAttributes.position,t=D.talk; if(t===undefined)return; if(!g.userData.lips){ const d=L[t],N=P.count; let mx=0,y0=1e9,y1=-1e9; for(let i=0;i<N;i++){ mx=Math.max(mx,Math.hypot(d.getX(i),d.getY(i),d.getZ(i))); const y=P.getY(i); y0=Math.min(y0,y); y1=Math.max(y1,y) } let cy=0,cx=0,cz=-1e9,w=0; for(let i=0;i<N;i++){ const m=Math.hypot(d.getX(i),d.getY(i),d.getZ(i)); if(m>mx*.72){ cy+=P.getY(i); cx+=P.getX(i); cz=Math.max(cz,P.getZ(i)); w++ } } cy/=w; cx/=w; const u=lips.u=/_Body/.test(n.name)?(y1-y0)/1.72:lips.u??(y1-y0)/1.72; cy+=.006*u; const A=new Float32Array(N*3),B=new Float32Array(N*3), tooth=/Teeth|Lash|Brow/.test(n.name);
+    if(!tooth)for(let i=0;i<N;i++){ const x=(P.getX(i)-cx)/u,y=(P.getY(i)-cy)/u,z=(P.getZ(i)-cz)/u; if(Math.abs(x)>.09||Math.abs(y)>.07||z<-.075)continue; const k=Math.exp(-(x*x)/(2*.027*.027)-(y*y)/(2*.013*.013))*Math.min(1,Math.max(0,(z+.075)/.04)); A[i*3]=x*.24*k*u; A[i*3+1]=-y*.16*k*u; A[i*3+2]=-Math.abs(x)*.10*k*u; B[i*3]=-x*.34*k*u; B[i*3+1]=y*.12*k*u; B[i*3+2]=.0052*k*u }
+    if(/Teeth/.test(n.name)){ const E=new Float32Array(N*3); for(let i=0;i<N;i++){ const x=(P.getX(i)-cx)/u,low=Math.min(1,Math.hypot(d.getX(i),d.getY(i),d.getZ(i))/(mx*.5)); E[i*3]=d.getX(i)-x*.30*u; E[i*3+1]=d.getY(i)-.0055*u*low; E[i*3+2]=d.getZ(i)-(.0045+Math.abs(x)*.22)*u; B[i*3]=-x*.24*u; B[i*3+2]=-.004*u } L[t]=new THREE.BufferAttribute(E,3) }
+    const nm=g.morphAttributes.normal; L.push(new THREE.BufferAttribute(A,3),new THREE.BufferAttribute(B,3)); if(nm){ const Z=new Float32Array(N*3); nm.push(new THREE.BufferAttribute(Z,3),new THREE.BufferAttribute(Z,3)) } g.userData.lips=L.length }
+  n.morphTargetDictionary={...D,wide:g.userData.lips-2,round:g.userData.lips-1}; while(n.morphTargetInfluences.length<g.userData.lips)n.morphTargetInfluences.push(0) }
+export class Actor{
+  constructor(g,name){ this.name=name; this.o=new THREE.Group(); const m=this.m=SK.clone(g.scene); this.o.add(m); this.mix=new THREE.AnimationMixer(m); this.act={}; this.morphs=[]; this.fw={}; this.mood=''; this.t=Math.random()*9; this.blinkT=2; this.lip=0; this.mats=[];
+    for(const a of g.animations)this.act[a.name.split('|').pop()]=this.mix.clipAction(a);
+    m.traverse(n=>{ if(n.isMesh){ if(n.morphTargetDictionary){ lips(n); this.morphs.push(n) } if(/_Pack/.test(n.name)||/_Pack/.test(n.parent?.name))this.pack=/_Pack/.test(n.parent?.name)?n.parent:n } }); this.bone=k=>m.getObjectByName(k);
+    this.sh=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,opacity:.55,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})); this.sh.renderOrder=1; if(WP[name])this.wp=new Weapon(this) }
+  add(s){ s.add(this.o); s.add(this.sh); this.scene=s; return this }
+  remove(){ this.o.removeFromParent(); this.sh.removeFromParent(); this.wp?.remove() }
+  has(n){ return !!this.act[n] } len(n){ return this.act[n]?.getClip().duration??0 }
+  play(n,{loop=true,fade=.12,speed=1,from=0,force=false}={}){ const a=this.act[n]; if(!a)return 0; if(this.cur===n&&!force){ a.timeScale=speed; return this.len(n)/speed } const p=this.act[this.cur]; a.reset(); a.enabled=true; a.setEffectiveWeight(1); a.time=from; a.timeScale=speed; a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce); a.clampWhenFinished=!loop; a.play(); if(p&&p!==a){ if(fade>0)a.crossFadeFrom(p,fade,false); else p.stop() } this.cur=n; return this.len(n)/speed }
+  set yaw(v){ this.o.rotation.y=v } get yaw(){ return this.o.rotation.y }
+  turn(y,k){ let d=(y-this.yaw)%(2*Math.PI); if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; this.o.rotation.y+=d*Math.min(1,k) }
+  show(v){ this.o.visible=v; if(this.wp?.w.hang)this.wp.g.visible=v&&!this.wp.off; this.sh.visible=v }
+  tick(dt,ground){ this.mix.update(dt); this.wp?.pose(dt); this.wp?.tick(dt); this.t+=dt; const p=this.o.position; const h=this.bone('Hips'); if(h&&this.sh.visible){ h.getWorldPosition(V); this.sh.position.set(V.x,(ground??p.y)+.02,V.z); const k=Math.max(0,1-(p.y-(ground??p.y))*.45); this.sh.material.opacity=.55*k }
+    if(!this.morphs.length)return; this.lip=Math.max(0,this.lip-dt); const w={smile:0,tired:0,surprise:0,angry:0,talk:0,wide:0,round:0}, mo=mouth(this.name); if(this.mood in w)w[this.mood]=1; if(mo){ w.talk=mo.o; w.wide=mo.w*Math.min(1,mo.o*3+.1); w.round=mo.r*Math.min(1,mo.o*3+.1); this.lip=0 } else if(this.lip>0){ /* 声のないセリフ：1拍ごとに あいうえお の形を選ぶ */ const k=Math.floor(this.t*7.4),h=Math.abs(Math.sin(k*78.233+this.name.length*3.7)*43758.5)%1,v=VOW[h*VOW.length|0],q=Math.sin(Math.PI*((this.t*7.4)%1)); w.talk=v[0]*(.35+.65*q); w.wide=v[1]; w.round=v[2] } if((this.blinkT-=dt)<-.16)this.blinkT=1.5+Math.random()*3; const f=this.fw; for(const k in w)f[k]=(f[k]??0)+(w[k]-(f[k]??0))*Math.min(1,dt*(k==='talk'?30:k==='wide'||k==='round'?20:8)); f.blink=(this.blinkT<0?Math.sin(Math.PI*Math.min(1,-this.blinkT/.16)):0)*Math.max(0,1-f.tired*.35-f.angry*.2); for(const m of this.morphs)for(const k in f){ const i=m.morphTargetDictionary[k]; if(i!==undefined)m.morphTargetInfluences[i]=f[k] } }
+  // 被弾の白い光
+  flash(c,v){ if(!this.fm){ this.fm=[]; this.m.traverse(n=>{ if(n.isMesh&&n.material.emissive){ n.material=n.material.clone(); this.fm.push([n.material,n.material.emissive.clone(),n.material.emissiveIntensity,n.material.emissiveMap]) } }) } for(const [m,e,i] of this.fm){ if(v>0){ m.emissive.set(c).lerp(e,1-v); m.emissiveIntensity=Math.max(i,v) } else { m.emissive.copy(e); m.emissiveIntensity=i } } }
+}
+const V=new THREE.Vector3();
+export async function make(n){ return new Actor(await load(n),n) }
