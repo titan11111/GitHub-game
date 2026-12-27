@@ -1,0 +1,167 @@
+[
+ {
+  "id": "HankoOni",
+  "role": "boss",
+  "gender": "male",
+  "age": 58,
+  "height": 0.75,
+  "tall": 1.98,
+  "muscle": 0.42,
+  "weight": 0.6,
+  "skin": "middleage_asian_male",
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    0.9,
+    0.78,
+    0.72
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.2,
+    0.16
+   ]
+  }
+ },
+ {
+  "id": "HankoHito",
+  "gender": "male",
+  "mix": 0.1,
+  "age": 57,
+  "height": 0.6,
+  "tall": 1.75,
+  "muscle": 0.42,
+  "weight": 0.62,
+  "skin": "middleage_asian_male",
+  "brow": "eyebrow012",
+  "lash": "eyelashes01",
+  "shape": {
+   "head/head-square": 0.55,
+   "eyes/*-eye-bag-incr": 0.7,
+   "mouth/mouth-laugh-lines-in": 0.6,
+   "mouth/mouth-angles-down": 0.2,
+   "nose/nose-scale-horiz-incr": 0.25
+  },
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    1.0,
+    0.86,
+    0.78
+   ]
+  },
+  "recolor": "brown",
+  "hair": {
+   "id": "short04",
+   "tint": [
+    1.0,
+    0.98,
+    0.98
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.35,
+    0.24,
+    0.18
+   ]
+  },
+  "motion": {
+   "posture": "straight",
+   "special": "point",
+   "walk": {
+    "style": "calm",
+    "lean": 2.5
+   }
+  }
+ },
+ {
+  "id": "Nishino",
+  "role": "seat",
+  "gender": "female",
+  "mix": 0.12,
+  "age": 44,
+  "height": 0.5,
+  "tall": 1.57,
+  "muscle": 0.42,
+  "weight": 0.55,
+  "skin": "middleage_asian_female",
+  "brow": "eyebrow005",
+  "lash": "eyelashes02",
+  "shape": {
+   "head/head-round": 0.5,
+   "eyes/*-eye-bag-incr": 0.5,
+   "mouth/mouth-laugh-lines-in": 0.4
+  },
+  "outfit": {
+   "id": "toigo_female_suit",
+   "tint": [
+    0.75,
+    1.15,
+    1.05
+   ]
+  },
+  "hair": {
+   "id": "toigo_inverted_bob",
+   "tint": [
+    0.42,
+    0.33,
+    0.3
+   ]
+  },
+  "shoes": {
+   "id": "shoes04",
+   "tint": [
+    0.4,
+    0.4,
+    0.45
+   ]
+  }
+ },
+ {
+  "id": "Maeda",
+  "role": "seat",
+  "gender": "male",
+  "mix": 0.08,
+  "age": 29,
+  "height": 0.58,
+  "tall": 1.72,
+  "muscle": 0.4,
+  "weight": 0.4,
+  "glasses": true,
+  "skin": "young_asian_male",
+  "brow": "eyebrow004",
+  "lash": "eyelashes01",
+  "shape": {
+   "head/head-oval": 0.5
+  },
+  "outfit": {
+   "id": "male_elegantsuit01",
+   "tint": [
+    0.75,
+    0.9,
+    1.35
+   ]
+  },
+  "hair": {
+   "id": "short02",
+   "tint": [
+    0.45,
+    0.38,
+    0.34
+   ]
+  },
+  "shoes": {
+   "id": "shoes02",
+   "tint": [
+    0.3,
+    0.28,
+    0.27
+   ]
+  }
+ }
+]

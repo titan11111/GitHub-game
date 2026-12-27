@@ -8,7 +8,7 @@
 ## 操作
 - スマホ：画面の下25%が操作盤（共通部品 fc-ios-controller。374からコピー）。十字キー＝移動、A＝話す・調べる、B＝交代、ポーズ、音。会話と選択肢はタップ
 - PC：WASD・矢印＝移動、Enter・E＝話す・調べる、Q・Tab＝交代、Esc・P＝一時停止、ドラッグ＝見回す
-- 保存キー：tg.375.muted（消音）
+- 保存キー：tg.375.muted（消音）、tg.375.save（途中の記録）、tg.375.clear（クリア）
 
 ## 技術
 - Three.js 0.180.0（vendor に同梱、MIT）。モデルは glb（meshopt圧縮、WebP）。声は voice.bin 1つにまとめ、voice.js の表で取り出す

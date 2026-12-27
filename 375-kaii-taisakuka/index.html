@@ -83,14 +83,20 @@ body:has(#talk:not(.hide)) #deck>div,body:has(#pick:not(.hide)) #deck>div{opacit
 @media(max-height:480px){#deck .fc-ab{padding-bottom:16px}#deck .fc-abbtn{width:54px;height:54px}#deck .fc-abbtn-b,#deck .fc-abbtn-a{transform:none}#deck .fc-abbtn::after{top:calc(100% + 4px);font-size:12px}#deck .fc-sysbtn{height:40px}#deck .fc-deck-center{flex-direction:row}}
 @media(max-height:480px){#title{padding-bottom:14px}#title p{margin:.3em 0 .6em;max-width:44em}#start{padding:8px 28px;font-size:17px}#credit{margin-top:6px;font-size:11px;line-height:1.4}#party{top:70px}#act{width:78px;height:78px;bottom:18px}#swap{width:62px;height:62px;right:108px;bottom:12px}#talk{min-height:104px;padding:14px 20px}#talk p{min-height:2.6em;font-size:16px}#pick{gap:4px}#pick button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#talk i{animation:none}}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}#fresh{background:#0b0c10b0;border:2px solid var(--ink)!important;font-weight:900;font-size:16px;padding:8px 20px;min-height:48px}
+#eps{display:flex;gap:8px;margin-top:12px}#eps a,#eps span{font-size:15px;line-height:1.2;font-weight:900;color:var(--ink);text-decoration:none;padding:13px 14px;background:#0b0c10b0;border-bottom:3px solid #5a5f69;min-height:44px}#eps span{border-color:var(--red)}#eps small{margin-left:.5em;font-size:12px;color:var(--lamp)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-12px);z-index:30;background:#0b0c10e6;color:var(--lamp);padding:7px 18px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}
+#start:focus-visible,#fresh:focus-visible,#eps a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+@media(max-height:480px){#title{padding-bottom:14px}#title h1{font-size:clamp(32px,15vh,104px)}#title p{margin:.3em 0 .6em;max-width:44em}#start{padding:8px 28px;font-size:17px}#credit{margin-top:6px;font-size:11px;line-height:1.4}body.touch #memo,#memo{top:27%;left:27%;padding:12px}#fresh{min-height:44px;font-size:15px}#eps{position:absolute;right:max(24px,6vw);top:16px;margin:0}}
+@media(max-height:560px){#pause{gap:7px}#pause h2{font-size:22px;margin:0}#pause button{min-height:44px;font-size:16px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="title"><h1>怪異<br>対策課</h1><h2><b>第一話</b>終わらない会議</h2>
 <p>3日間、誰も会議室から出てこない。深夜のオフィスで仲間を集め、会議を終わらせろ。</p>
-<button id="start" disabled><i></i><span>読み込み中</span></button>
-<a class="ep" href="../376-kaii-taisakuka-2/">第二話へ</a>
+<div class="go"><button id="start" disabled><i></i><span>読み込み中</span></button><button id="fresh" class="hide">はじめから</button></div>
+<nav id="eps" aria-label="話を選ぶ"></nav>
 <small id="credit">声　VOICEVOX:雀松朱司（係長）／VOICEVOX:九州そら（経理）／VOICEVOX:春日部つむぎ（受付）／VOICEVOX:青山龍星（議長）／VOICEVOX:白上虎太郎（新人）／VOICEVOX:玄野武宏・VOICEVOX:冥鳴ひまり（参加者たち）／VOICEVOX:剣崎雌雄（語り）<br>歩き　CMU Graphics Lab Motion Capture Database</small></div>
 <div id="hud" class="hide"><div id="goal"></div><div id="clock">23:40</div><button id="snd" aria-label="音を切り替える">音</button><button id="pauseBtn" aria-label="一時停止">停止</button><div id="party"></div>
 <div id="tag" class="hide"></div><div id="bubs"></div>
@@ -101,10 +107,10 @@ body:has(#talk:not(.hide)) #deck>div,body:has(#pick:not(.hide)) #deck>div{opacit
 <div class="fc-deck-center"><button type="button" class="fc-sysbtn" id="fc-btn-start" aria-label="ポーズ">ポーズ</button><button type="button" class="fc-sysbtn" id="fc-btn-select" aria-label="音を切り替える"><b>音</b></button></div>
 <div class="fc-deck-right"><div class="fc-ab"><button type="button" class="fc-abbtn fc-abbtn-b" id="fc-btn-b" data-cap="交代" aria-label="交代（B）"><i>B</i></button><button type="button" class="fc-abbtn fc-abbtn-a" id="fc-btn-a" data-cap="調べる" aria-label="調べる（A）"><i>A</i></button></div></div>
 </section>
-<div id="pause" class="hide" role="dialog" aria-label="一時停止"><h2>一時停止</h2><button id="resume">つづける</button><button id="pmute">音を消す</button><button id="quit">タイトルへ戻る</button></div>
+<div id="pause" class="hide" role="dialog" aria-label="一時停止"><h2>一時停止</h2><button id="resume">つづける</button><button id="save">セーブする</button><button id="pmute">音を消す</button><button id="quit">セーブしてタイトルへ</button></div>
 <button id="talk" class="hide"><b></b><p></p><i>▼</i></button>
 <div id="pick" class="hide"></div>
-<div id="cut"><span></span></div><div id="black"></div>
+<div id="toast" role="status"></div><div id="cut"><span></span></div><div id="black"></div>
 <div id="end" class="hide"><h2></h2><p></p><a class="next hide" href="../376-kaii-taisakuka-2/">第二話へ進む</a><button>もう一度</button></div>
 <script>// 3D表示に対応していない、または部品を読めなかったときの案内
 (()=>{ const say=t=>{ const b=document.querySelector('#start span'); if(b&&document.querySelector('#start').disabled)b.textContent=t }; let ok=false; try{ ok=!!document.createElement('canvas').getContext('webgl2') }catch(e){} if(!ok)say('このブラウザは3D表示に対応していません'); else addEventListener('error',()=>say('読み込みに失敗しました。開き直してください'),true) })();</script>
