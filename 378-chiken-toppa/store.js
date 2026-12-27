@@ -14,7 +14,7 @@ export function answer(id,ok){ const r=learn.q[id]??=[0,0,0]; r[ok?0:1]=1; r[2]+
 export const everWrong=()=>ALL.filter(q=>learn.q[q.id]?.[1]).map(q=>q.id);
 export function stats(course){ const L=ALL.filter(q=>!course||q.course===course), tried=L.filter(q=>learn.q[q.id]), ok=tried.filter(q=>learn.q[q.id][0]); return {all:L.length,tried:tried.length,ok:ok.length,rate:tried.length?Math.round(ok.length/tried.length*100):null} }
 export const courseDone=c=>{ const s=stats(c); return !!learn.un?.[c]||s.all>0&&s.ok===s.all };          // 0問の教科は決して達成にしない
-export const unlocked=e=>!!learn.wins[e.id]&&!!e.course&&courseDone(e.course);
+export const unlocked=e=>!!learn.open?.[e.id]||!!learn.wins[e.id]&&!!e.course&&courseDone(e.course);
 // 登山の記録。小屋に泊まった時だけ書く。体力ゼロで消す（古い小屋から復活できない）
 export const loadAdv=()=>get(K2); export const saveAdv=a=>put(K2,a); export const clearAdv=()=>del(K2);
 // 出題：未挑戦 → まだ正解していない → 正解ずみ の順。同じ登山では重ねない
