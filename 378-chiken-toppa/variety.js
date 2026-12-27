@@ -10,9 +10,10 @@ export const STANCE=[
  {n:'疾風の構え',L:[[.25,-.95,.12],[-.1,-.45,.88]],R:[[.15,-.75,.6],[-.25,.92,.25]],lean:.1,sp:1.6}];
 // 同じ役目の技に使える、ちがう動き。pk＝当たる瞬間のコマ、tw＝体を回す角度（当たる時, 終わり）
 const S={c:'sidekick',pk:15,tw:[-68,0]}, W={c:'spin',pk:15,tw:[140,360]};
-const ALT={ jab:[{c:'triple',pk:7}], heavy:[{c:'upper',pk:12},{c:'triple',pk:13}], elbow:[{c:'upper',pk:12},{c:'knee',pk:14},{c:'heavy',pk:13}], upper:[{c:'elbow',pk:17}], kick:[S,{c:'knee',pk:14}], high:[W,{c:'axe',pk:14}], axe:[W,{c:'airkick',pk:23},{c:'highkick',pk:15}], knee:[{c:'kick',pk:11}] };
-const HAND=new Set(['jab','heavy','elbow','upper']), WINS=['win','taunt','special'], last={}, WN={Knight:'騎士の剣',Shinobi:'正宗の構え',Oni:'金棒の構え',Sennin:'杖の構え',Suiken:'酔いどれの構え',Joshi:'カバンの構え'};
+const B={c:'backkick',pk:15,tw:[180,360],q:.62,fx:1};
+const ALT={ jab:[{c:'triple',pk:7}], heavy:[{c:'upper',pk:12},{c:'triple',pk:13}], elbow:[{c:'upper',pk:12},{c:'knee',pk:14},{c:'heavy',pk:13}], upper:[{c:'elbow',pk:17}], kick:[S,{c:'knee',pk:14}], high:[W,B,{c:'axe',pk:14}], axe:[B,W,{c:'airkick',pk:23},{c:'highkick',pk:15}], knee:[{c:'kick',pk:11}] };
+const HAND=new Set(['jab','heavy','elbow','upper']), WINS=['win','taunt','special','crane'], last={}, WN={Knight:'騎士の剣',Shinobi:'正宗の構え',Oni:'金棒の構え',Sennin:'杖の構え',Suiken:'酔いどれの構え',Joshi:'カバンの構え'};
 const roll=(key,n,not)=>{ let i,k=0; do i=Math.random()*n|0; while((i===last[key]||i===not)&&++k<20); last[key]=i; return i };
 export function vary(a,who,not){ const free=!a.wp, si=roll(who+'s',STANCE.length,not), o={si,name:a.wp?WN[a.name]:STANCE[si].n,map:{}}; a.flip=free&&(last[who+'f']=!last[who+'f']); a.stance=free?STANCE[si]:{...STANCE[si],L:null,R:null}; a.sw=0;
-  for(const k in ALT){ if(!free&&HAND.has(k))continue; const L=[null,...ALT[k].filter(x=>a.has(x.c))]; o.map[k]=L[roll(who+k,L.length)] } const w=WINS.filter(n=>a.has(n)); o.win=w[roll(who+'w',w.length)]; o.hi=a.has('bow')?'bow':'taunt'; return o }
+  for(const k in ALT){ if(!free&&HAND.has(k))continue; const L=[null,...ALT[k].filter(x=>a.has(x.c))]; o.map[k]=L[roll(who+k,L.length)] } const w=WINS.filter(n=>a.has(n)); o.win=w[roll(who+'w',w.length)]; if(a.has('backkick')&&!Object.values(o.map).includes(B)&&Math.random()<.5)o.map[Math.random()<.5?'high':'axe']=B; const H=['crane','bow','taunt'].filter(n=>a.has(n)); o.hi=H[roll(who+'h',H.length)]; return o }
 export const plain=a=>{ a.flip=false; a.stance=null; a.sw=0; a.tw=null; a.m.rotation.y=0 };
