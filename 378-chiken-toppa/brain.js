@@ -5,7 +5,7 @@ import * as THREE from 'three'; import {PAL} from './vfx.js'; import {sfx} from 
 const R=Math.random, BL=['#ffffff','#bfe6ff','#4aa0ff','#0a2a6a'], RE=['#ffffff','#ffc06a','#ff3a1c','#5a0a00'], ME=['#ffffff','#d8ffc4','#5fd06a','#0c4a1a'];
 const go=(F,q,m,clip,o={})=>{ const b=q.b; b.m=m; b.t=0; q.guard=false; q.gt=0; q.mv=null; q.dir=F.A.x>q.x?1:-1; F.set(q,'act',clip,o) };
 const fin=(F,q)=>{ clean(F,q); F.idle(q) }, word=(F,q,s,pal=PAL.boss,k=.8,l=.5)=>F.vfx.word(s,q.pos(2.15),pal,k,l), aura=(F,q,pal,k=.6)=>{ if(q.b.t%4===0)F.vfx.aura(q.pos(.3+R()*1.3,(R()-.5)*.7),pal,k) };
-export function clean(F,q){ const b=q.b; if(!b)return; b.m=null; b.t=0; if(b.tg){ b.tg.removeFromParent(); b.tg=null } if(!q.a.o.visible&&q.st!=='cast'){ q.a.show(true) } }
+export function clean(F,q){ const b=q.b; if(!b)return; b.m=null; b.t=0; if(q.a.wp)q.a.wp.drink=0; if(b.tg){ b.tg.removeFromParent(); b.tg=null } if(!q.a.o.visible&&q.st!=='cast'){ q.a.show(true) } }
 // すき：つかれた・ふらついた姿で止まる。ここが攻めどき
 const open=(F,q,n,w='')=>{ go(F,q,'open','tired',{loop:true,speed:1.2}); q.b.n=n; if(w)word(F,q,w,ME,.62,.8); F.note('チャンス！',F.A) };
 const OPEN={mul:1.5}, near=(q,p)=>Math.abs(q.x-p.x);
@@ -39,8 +39,8 @@ export const BRAIN={
   def(F,q,by,h,b){ if(by.st==='atk'&&b.m!=='open'&&q.st!=='stun')return {armor:1,mul:1,note:F.t%5===0?'ひるまない！':''} } },
  // ふらふらよける。飲むと元気になる
  Suiken:{f:'ふらふら動いて、パンチもキックもよけてしまう',w:'足もと（↓＋キック）と投げは、よけられない！ 飲みはじめたら止めよう',
-  ai(F,q,p,d,b){ if(!q.free)return false; b.cd=(b.cd??110)-1; if(b.cd<=0){ if(d<1.5&&F.room(q)>.6){ F.walk(q,-q.dir); return true } b.cd=300+R()*120; go(F,q,'drink','taunt',{speed:.7}); word(F,q,'ごく…ごく…',ME,.6,1); return true } if(F.think<=0&&R()<.3)F.think=8+R()*30 },
-  tick(F,q,p,d,b){ if(b.m==='drink'){ aura(F,q,ME,.8); if(b.t>96){ q.hp=Math.min(q.max,q.hp+q.max*.07); F.note('元気になった！',q); sfx('unlock'); b.up=F.t+360; fin(F,q) } } },
+  ai(F,q,p,d,b){ if(!q.free)return false; b.cd=(b.cd??110)-1; if(b.cd<=0){ if(d<1.5&&F.room(q)>.6){ F.walk(q,-q.dir); return true } b.cd=300+R()*120; go(F,q,'drink','f_idle',{loop:true,speed:1}); word(F,q,'ごく…ごく…',ME,.6,1); return true } if(F.think<=0&&R()<.3)F.think=8+R()*30 },
+  tick(F,q,p,d,b){ if(q.a.wp)q.a.wp.drink=b.m==='drink'?Math.max(1,b.t):0; if(b.m==='drink'){ aura(F,q,ME,.8); if(b.t>96){ q.hp=Math.min(q.max,q.hp+q.max*.07); F.note('元気になった！',q); sfx('unlock'); b.up=F.t+360; fin(F,q) } } },
   def(F,q,by,h,b){ if(b.m==='drink')return {mul:1.6,down:1,note:'飲むのを止めた！'}; if(by.st==='atk'&&!by.mv?.cr&&q.free&&R()<.62)return {miss:1,note:'ふらり',fail:1}; if(by.mv?.cr&&by.st==='atk'||h.br)return {mul:1.25} } },
  // 遠くから撃つ。ときどき寝る
  Sennin:{f:'遠くから霧の玉を撃ち、近づくと雲で逃げる',w:'玉はジャンプかガードでこえて近づこう。寝てしまったら大チャンス！',
