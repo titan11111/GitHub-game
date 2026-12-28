@@ -19,4 +19,4 @@
 - 使い回し：game.js・world.js・sound.js・操作盤は第二話から。係長・経理・受付・元議長・新人・森下・社員2人・自販機・電話・台車のモデル。会議室の扉は第一話から
 - 新規モデル（Blender。real-human-3d-forge の設定で作成）：HankoOni（保留）、HankoHito（黒川部長）、Nishino、Maeda、Props3（ハンコ・番号印・バケツ・台帳）
 - 顔：黒川・西野・前田は素材の肌のまま（Codexの顔画像は未使用）
-- 声：まだ無し。script.js の CAST に配役を書いてある。録ったら voice.js と voice.bin を差し替え、題名画面にクレジットを足す
+- 声：VOICEVOX 137本（voice.js と voice.bin。配役は script.js の CAST、クレジットは index.html）。元データの作り方は Mac の 379/voice_src（lines.json と rec.py）
