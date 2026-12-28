@@ -1,5 +1,5 @@
 // 必殺技。問題の言葉は使わない。山・月・鋼・日の出をもとにした、このゲームだけの技
-import * as THREE from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {P} from './world.js'; import {sfx} from './audio.js'; import {burst,wear} from './elem.js'; import {gourd,biao} from './weapon.js'; import {Mat,shiny} from './gfx.js';
+import * as THREE from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {P} from './world.js'; import {sfx} from './audio.js'; import {burst,wear} from './elem.js'; import {gourd,biao} from './weapon.js'; import {Mat,shiny} from './gfx.js'; import {maniacStep} from './maniac.js';
 const C={rock:['#fff6d8','#ffb648','#ff5a1c','#5a1a08'],moon:['#ffffff','#c4e6ff','#6a8cff','#1a1f6a'],steel:['#ffffff','#ffc4f0','#ff2fa8','#3a0a3a'],sun:['#ffffff','#ffe9a0','#ffae2a','#b03a08'],ice:['#f0fbff','#9ad8ff','#3a8cff','#0a2a6a'],iron:['#ffffff','#d8e0f0','#8a9ac8','#20284a'],sake:['#fffbe0','#e8ff9a','#7ad03a','#2a4a0c'],mist:['#ffffff','#c8f4ff','#6fd0ec','#1a4a6a'],shade:['#ffffff','#e0c4ff','#8a3ae8','#1a0638'],wind:['#ffffff','#c4ffe0','#3fd08a','#0c4a34'],oni:['#ffffff','#ff9ab0','#ff1f3a','#4a0010'],pink:['#ffffff','#ffd0ee','#ff5ab4','#6a0a4a'],bolt:['#ffffff','#fff2a0','#9a7aff','#1c1070'],lava:['#fffbe0','#ffc84a','#ff3a0c','#5a0a00'],earth:['#fff6e0','#e8c088','#b8762c','#4a2a0c'],rain:['#ffffff','#fff6a0','#ff8a3c','#8a2a6a']};
 // cd＝もう一度使えるまでのコマ数（毎秒60）。攻撃を当てると早まる
 export const SP={
@@ -12,12 +12,14 @@ export const SP={
  h_tet:{n:'鉄山くだき',t:'金棒必殺',kind:'slam',pal:C.lava,cd:270,mul:.9}, h_tos:{n:'赤鬼ぶちかまし',t:'体当たり必殺',kind:'rush',pal:C.lava,cd:330,mul:.85}, h_yog:{n:'溶岩百裂・鬼の手',b:'溶岩百裂',t:'パンチ超必殺',kind:'fists',prop:'lava',pal:C.lava,cd:960,sup:1}, h_fun:{n:'火口落とし・大噴火',b:'大噴火落とし',t:'キック超必殺',kind:'sun',w:'大噴火',pal:C.lava,cd:1200,sup:1},
  h_ryu:{n:'霧龍・昇り杖',t:'杖の必殺',kind:'dragon',pal:C.mist,cd:270}, h_kum:{n:'雲乗り落とし',t:'仙術必殺',kind:'arc',pal:C.mist,cd:330}, h_tsz:{n:'千本杖・出席とるぞい',b:'千本杖',t:'杖の超必殺',kind:'fists',prop:'staff',pal:C.mist,cd:960,sup:1}, h_tur:{n:'白鶴・夜明けの舞',b:'白鶴の舞',t:'仙術超必殺',kind:'sun',w:'白鶴',disc:'#e8fbff',pal:C.mist,cd:1200,sup:1},
  h_hyo:{n:'ひょうたん弾',t:'ひょうたん必殺',kind:'projectile',pal:C.sake,cd:270,mul:1.15}, h_chi:{n:'千鳥落とし',t:'酔いどれ必殺',kind:'arc',pal:C.sake,cd:330}, h_sho:{n:'しょうが湯・乱れ撃ち',b:'しょうが湯乱射',t:'ひょうたん超必殺',kind:'fists',prop:'gourd',pal:C.sake,cd:960,sup:1}, h_niz:{n:'虹の湯けむり・大開脚',b:'虹の湯けむり',t:'酔いどれ超必殺',kind:'sun',w:'虹の湯',pal:C.rain,cd:1200,sup:1},
+ // ラスボス専用（中身は maniac.js）
+ mn_punch:{n:'烈風三連拳',kind:'mn_punch',pal:C.oni}, mn_kick:{n:'旋風三連脚',kind:'mn_kick',pal:C.oni}, mn_mizu:{n:'羅漢水神撃',kind:'mn_mizu',pal:C.ice,sup:1}, mn_ryu:{n:'煉獄龍撃',kind:'mn_ryu',pal:C.lava,sup:1}, mn_bun:{n:'影分身',kind:'mn_bun',pal:C.shade}, mn_slam:{n:'夜明け落とし',kind:'mn_slam',pal:C.sun,sup:1},
  // 敵の技
  kiri:{n:'霧の玉',kind:'projectile',pal:C.mist,mul:.4}, iwa:{n:'岩砕き',kind:'quake',pal:C.ice,mul:.85}, uma:{n:'鉄馬突進',kind:'rush',pal:C.iron}, tsu:{n:'銀閃・百突き',kind:'thrust',pal:C.iron}, kab:{n:'カバン大車輪',kind:'whirl',pal:C.wind}, ryu:{n:'霧龍・昇り杖',kind:'dragon',pal:C.mist}, tet:{n:'鉄山くだき',kind:'slam',pal:C.rock}, iai:{n:'正宗・影走り',kind:'iai',pal:C.shade}, hyo:{n:'ひょうたん弾',kind:'projectile',pal:C.sake}, chi:{n:'千鳥落とし',kind:'arc',pal:C.sake}, kon:{n:'火の玉根性',kind:'projectile',pal:C.oni}, bak:{n:'爆走',kind:'rush',pal:C.oni}, hyp:{n:'鏢・百歩飛ばし',kind:'projectile',prop:'biao',pal:C.sun}, rah:{n:'羅漢連打',kind:'rush',pal:C.sun}, kim:{n:'機密・一閃',kind:'iai',pal:C.shade}, ank:{n:'暗黒号令',kind:'quake',pal:C.shade}, onb:{n:'ちょうちん怨火',kind:'projectile',pal:C.mist}, kam:{n:'神隠し',kind:'iai',pal:C.mist}, uta:{n:'百鬼うたげ',kind:'dragon',pal:C.mist}, oni:{n:'鬼拳・百裂',kind:'fists',pal:C.oni,sup:1,mul:.8} };
 export const HSET={Gakusei:['quake','moon','fists','sun'],Joshi:['h_kab','h_tsm','h_kyo','h_ich'],Karate:['h_iwa','h_kaw','h_sos','h_nic'],Knight:['h_tsu','h_tat','h_sen','h_rai'],Shinobi:['h_iai','h_tsk','h_shu','h_yor'],Oni:['h_tet','h_tos','h_yog','h_fun'],Sennin:['h_ryu','h_kum','h_tsz','h_tur'],Suiken:['h_hyo','h_chi','h_sho','h_niz']};
 // 初めて技を出した時に止まらないよう、使う材質を先に準備する
 export const warmProps=()=>[rock(),crescent(C.moon),fist(C.steel),...Object.values(PROP).map(f=>f())];
-export const START={quake:'heavy',moon:'jump',fists:'win',sun:'win',projectile:'heavy',arc:'axe',rush:'dash',thrust:'dash',whirl:'heavy',dragon:'heavy',slam:'jump',iai:'crouch'};
+export const START={mn_punch:'f_idle',mn_kick:'f_idle',mn_mizu:'win',mn_ryu:'crouch',mn_bun:'taunt',mn_slam:'crouch',quake:'heavy',moon:'jump',fists:'win',sun:'win',projectile:'heavy',arc:'axe',rush:'dash',thrust:'dash',whirl:'heavy',dragon:'heavy',slam:'jump',iai:'crouch'};
 const keep=o=>{ o.traverse(n=>n.userData.keep=true); return o };
 // ---- 形
 let FG; const fistGeo=()=>{ if(FG)return FG; const box=(w,h,d,x,y,z,rz=0)=>{ const g=new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.28); g.rotateZ(rz); g.translate(x,y,z); return g.index?g.toNonIndexed():g }, A=[box(.52,.6,.64,0,0,0)]; for(let i=0;i<4;i++){ const z=-.245+i*.163; A.push(box(.4,.3,.155,.33,.13,z,-.06),box(.3,.27,.15,.37,-.14,z,.05)) } A.push(box(.44,.17,.2,.3,-.33,.2,.12)); const w=new THREE.CylinderGeometry(.24,.29,.5,14).toNonIndexed(); w.rotateZ(Math.PI/2); w.translate(-.45,0,0); A.push(w);
@@ -56,6 +58,7 @@ const booksJ=({F,q,s,e,V,f,pal,D,hit})=>{ const wp=q.a.wp, hand=n=>q.a.bone(n).g
  if(f===112&&wp)wp.show(true); if(f>112&&f<136&&f%4===0)leaf(V,q.x+D*.3,1.9,D,1); if(f===126||f===131)sfx('hit',.3);
  if(f>=140)F.idle(q) };
 export function step(F,q){ const s=q.sp,e=s.foe,V=F.vfx,f=q.f,pal=s.pal,D=q.dir,mine=q===F.A, hit=h=>F.hurt(e,q,{pal,hs:6,...h,d:h.d*s.mul,br:s.sup&&mine});
+  if(s.kind.startsWith('mn_'))return maniacStep(F,q);
   K[s.kind]({F,q,s,e,V,f,pal,D,hit,mine}) }
 const K={
  // 拳を地面へ。岩の牙が相手へ向かって順に突き出す

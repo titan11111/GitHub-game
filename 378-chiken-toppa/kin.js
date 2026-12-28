@@ -141,7 +141,7 @@ export const CAST={
  Maniac:{w:1.3,hd:-.05,sit:-.09,lean:.09, idle:{aL:[.38,1.12,.30],aR:[-.40,1.12,.26],cp:.28,hy:-.12,cy:-.18}},  // 両手を広げてつかみに来る
  Himitsu:{w:.8,lean:-.10, idle:{aL:[.04,1.22,.46],aR:[-.08,.98,-.20],cp:-.02,hy:-.78,cy:-.92}},        // 片手を背にまわす
  Kaii:{hd:-.03,lean:.14, idle:{aL:[.20,.96,.38],aR:[-.24,.90,.34],cp:.40,hdp:-.10,hy:-.20,cy:-.28}},   // 手をだらりと前へ
- Knight:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Shinobi:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Oni:{only:KICKONLY,w:1.15}, Sennin:{only:KICKONLY}, Suiken:{only:KICKONLY}
+ Knight:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Shinobi:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Oni:{only:['f_idle',...KICKONLY],w:1.55,sit:-.09,hd:-.03,idle:{cp:.14,hy:-.12,cy:-.18,fLy:.42,fRy:-.55}}, Sennin:{only:KICKONLY}, Suiken:{only:KICKONLY}
 };
 // ===== 3. 骨へ書き込むしくみ =====
 const E={l:x=>x,i:x=>x*x,o:x=>1-(1-x)*(1-x),s:x=>x*x*(3-2*x)};
