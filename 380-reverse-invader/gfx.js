@@ -164,6 +164,6 @@ function drawBG(i,sx,t,all){const b=BG[i];const skip=!all&&i<5&&ter.on;darkBg=b.
 /* ---- 画面へ出す ---- */
 let cv,cx,img,buf32,pal32=[];
 function setPal(c){pal32=c.map(h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0});c.forEach((v,i)=>document.documentElement.style.setProperty('--lcd'+i,v))}
-function initGfx(c){cv=c;cv.width=W;cv.height=H;cx=cv.getContext('2d');img=cx.createImageData(W,H);buf32=new Uint32Array(img.data.buffer)}
+function initGfx(c){cv=c;cv.width=W;cv.height=H;cx=cv.getContext('2d',{alpha:false,desynchronized:true});img=cx.createImageData(W,H);buf32=new Uint32Array(img.data.buffer)}
 let fade=0;/* +で暗く -で明るく、番号ごとずらす */
 function present(sx=0,sy=0){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let X=x,Y=y;if(y<FH){X=x+sx;Y=y+sy;if(X<0)X=0;if(X>=W)X=W-1;if(Y<0)Y=0;if(Y>=FH)Y=FH-1}let c=fb[Y*W+X]+fade;c=c<0?0:c>3?3:c;buf32[y*W+x]=pal32[c]}cx.putImageData(img,0,0)}
