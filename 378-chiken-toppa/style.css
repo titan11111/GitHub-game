@@ -175,3 +175,9 @@ body:has(#qz:not([hidden])) .quit{visibility:hidden}
 @keyframes dash-don{25%{translate:0 5px}55%{translate:0 -3px}80%{translate:0 2px}}
 @media (prefers-reduced-motion:reduce){.dash .pole i,.dash .pole b,.dash.don{animation:none}}
 @media (max-height:520px){ .dash h2{font-size:20px!important} .dash .sum{margin:0} .dash .sum em{font-size:36px} .dash .plot{height:clamp(84px,30vh,160px);min-height:0;padding-top:28px} .dash .col small{display:none} .dash .col span{min-height:1.3em} .dash .praise,.dash .tiles{display:none} }
+
+.bk .pf{float:left;width:92px;height:92px;border-radius:14px;border:2px solid var(--k,#59627c);background:#1c2740 no-repeat 45% 77%/170%;margin:0 12px 6px 0}
+.bk .pf.hut{background-position:50% 33%}
+.bk.no .pf{display:grid;place-items:center;font:900 34px/1 var(--fh);font-style:normal}
+.bk .fun{clear:both;margin-top:8px;padding:8px 10px;border-radius:10px;background:#ff5d8f26;color:#ffd6e4}
+.bk p:last-child{clear:both}
