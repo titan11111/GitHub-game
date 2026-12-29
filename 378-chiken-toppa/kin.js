@@ -199,17 +199,19 @@ export function buildKin(root,fingers,st={}){
     const hd=eul(g('head'),g('hdp'),g('cr')*.25); setW('Neck',cq.clone().slerp(hd,.6).multiply(R.Neck.q)); setW('Head',hd.multiply(R.Head.q));
     for(const [S,k] of [['Left',1],['Right',-1]]){ const s=S[0], sh=g('sh'+s);
       setW(S+'Shoulder',cq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(Y,k*sh)).multiply(R[S+'Shoulder'].q));
-      const a=V(g('a'+s)).multiplyScalar(sc); limb(S+'Arm',S+'ForeArm',S+'Hand',a,V(g('p'+s)),new THREE.Vector3(0,0,-1),[cq,k,m===M.elbow&&k<0]);
+      const a=V(g('a'+s)).multiplyScalar(sc); if(m.guard){ const dq=cq.clone().multiply(eul(BASE.cy*(st.tw??1),BASE.cp+(st.lean??0),BASE.cr).invert()); a.sub(new THREE.Vector3(0,BASE.hips[1]*sc,R.Hips.p.z)).applyQuaternion(dq).add(P('Hips')) } limb(S+'Arm',S+'ForeArm',S+'Hand',a,V(g('p'+s)),new THREE.Vector3(0,0,-1),[cq,k,m===M.elbow&&k<0]);
       // 手首は前腕にそろえ、打つときだけ手の甲を上に回す
       const F=B[S+'ForeArm'], fq=F.getWorldQuaternion(new THREE.Quaternion()), ax=P(S+'Hand').sub(P(S+'ForeArm')).normalize(); setW(S+'Hand',new THREE.Quaternion().setFromAxisAngle(ax,g('r'+s)).multiply(fq).multiply(R[S+'Hand'].lq));
       const f=V(g('f'+s)).multiplyScalar(sc), yaw=g('f'+s+'y'), pit=g('f'+s+'p'), fwd=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
       // かかとを上げる時は、母指球を床に残す
       f.y+=Math.sin(pit)*.11*sc; f.addScaledVector(fwd,(1-Math.cos(pit))*.11*sc);
-      limb(S+'UpLeg',S+'Leg',S+'Foot',f,V(g('k'+s)),new THREE.Vector3(0,0,1));
+      limb(S+'UpLeg',S+'Leg',S+'Foot',m.snap&&g('f'+s)[1]>.2?snap(S,f,m,t):f,V(g('k'+s)),new THREE.Vector3(0,0,1));
       setW(S+'Foot',eul(yaw,pit,0).multiply(R[S+'Foot'].q)); if(B[S+'ToeBase']&&f.y<.16*sc)setW(S+'ToeBase',eul(yaw,0,0).multiply(R[S+'ToeBase'].q)) }
   };
+  // たたむ→伸ばす→同じ道を引く：当たる瞬間だけ蹴り足のひざを伸ばし切る。高さは変えず、水平に遠くへ出す
+  const SNAP={kick:1,highkick:1,sidekick:1}, snap=(S,target,m,t)=>{ const w=E.s(Math.min(1,Math.max(0,(t-m.hit+.08)/.07)))*(1-E.s(Math.min(1,Math.max(0,(t-m.hit-.05)/.08)))); if(!w)return target; const s=P(S+'UpLeg'), L=(R[S+'Leg'].p.distanceTo(R[S+'UpLeg'].p)+R[S+'Foot'].p.distanceTo(R[S+'Leg'].p))*.975, d=target.clone().sub(s), flat=Math.hypot(d.x,d.z), far=Math.sqrt(Math.max(flat*flat,L*L-d.y*d.y)), k=flat>1e-4?1+(far/flat-1)*w:1; return new THREE.Vector3(s.x+d.x*k,target.y,s.z+d.z*k) };
   const names=Object.keys(B).filter(n=>!/(Jaw|Eye)/.test(n)), clips={};
-  for(const id in KICKS){ const m=structuredClone(KICKS[id]); for(const c in m.k){ const b=BASE[c]; for(const e of m.k[c]){ const t=e[0], w=E.s(Math.min(1,t/(m.hit*.8)))*E.s(Math.min(1,Math.max(0,(m.d*.85-t)/(m.d*.3)))); e[1]=Array.isArray(e[1])?e[1].map((x,i)=>b[i]+(x-b[i])*w):b+(e[1]-b)*w } } M[id]=m }
+  for(const id in KICKS){ const m=structuredClone(KICKS[id]); for(const c in m.k){ const b=BASE[c]; for(const e of m.k[c]){ const t=e[0], w=E.s(Math.min(1,t/(m.hit*.8)))*E.s(Math.min(1,Math.max(0,(m.d*.85-t)/(m.d*.3)))); e[1]=Array.isArray(e[1])?e[1].map((x,i)=>b[i]+(x-b[i])*w):b+(e[1]-b)*w } } if(SNAP[id])m.snap=1; m.guard=1; M[id]=m }
   const SET=st.sword?{...M,...SWORD}:M;
   for(const id in SET){ if(st.only&&!st.only.includes(id))continue; EP={}; const m=SET[id], N=Math.ceil(m.d*60), times=[], Q=names.map(()=>[]), H=[];
     for(let i=0;i<=N;i++){ const t=m.d*i/N; times.push(t); pose(m,t); names.forEach((n,j)=>{ const q=B[n].quaternion,a=Q[j]; if(a.length&&q.x*a.at(-4)+q.y*a.at(-3)+q.z*a.at(-2)+q.w*a.at(-1)<0)a.push(-q.x,-q.y,-q.z,-q.w); else a.push(q.x,q.y,q.z,q.w) }); H.push(...B.Hips.position.toArray()) }
