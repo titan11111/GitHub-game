@@ -14,6 +14,6 @@ with sync_playwright() as p:
           r=[pg.evaluate(f"playStage({st},{im},false)") for _ in range(N)]
           bad=[x for x in r if x['ok']==-1]
           a=lambda k:round(sum(x.get(k) or 0 for x in r)/N,1)
-          print('easy' if easy else 'norm',st+1,im,f"win {sum(x['ok']==1 for x in r)}/{N} sec {a('sec')} boss {a('boss')} hits {a('hits')} cap {a('cap')} score {a('score')}",json.dumps(bad)[:400] if bad else '')
+          print('easy' if easy else 'norm',st+1,im,f"win {sum(x['ok']==1 for x in r)}/{N} sec {a('sec')} boss {a('boss')} hits {a('hits')} cap {a('cap')} score {a('score')}",json.dumps(bad)[:400] if bad else '',[(x.get('scn'),x.get('wt')) for x in r if x['ok']==0][:8])
     b.close()
 sv.kill()

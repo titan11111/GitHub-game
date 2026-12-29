@@ -1,18 +1,18 @@
-/* 描画：160x144の番号(0明〜3暗)だけを書く画面。最後に4色へ置き換えるので、5色目は絶対に出ない */
-const W=160,H=144,FH=128;
+/* 描画：192x144の番号(0明〜3暗)だけを書く画面。最後に4色へ置き換えるので、5色目は絶対に出ない */
+const W=192,H=144,FH=128;
 const fb=new Uint8Array(W*H);
 const T=255;
 const PALS=[
- {n:'みどり',c:['#c9d6a0','#82965f','#415b3c','#172b21']},
- {n:'はいいろ',c:['#d9d9cc','#a0a095','#5d5d58','#1e1e20']},
- {n:'セピア',c:['#f2ddb0','#c69a62','#7c5136','#2f1c1a']},
- {n:'よるのうみ',c:['#cfe3ea','#7ea6bd','#3f5f86','#161f3d']}
+ {n:'エリアごと',c:null},
+ {n:'よあけ',c:['#fbe7c2','#e8907a','#7d4a86','#231a45']},
+ {n:'モノクロ',c:['#f1f1ee','#a7a7ab','#5b5b66','#18181f']},
+ {n:'ミント',c:['#f3fff6','#8fdcc4','#3f7f95','#1a2348']}
 ];
-let clipB=H;
+let clipB=H,TX=0;/* TXは描く位置の横ずらし */
 const cls=c=>fb.fill(c);
-function px(x,y,c){x|=0;y|=0;if(x>=0&&x<W&&y>=0&&y<clipB)fb[y*W+x]=c}
-function rect(x,y,w,h,c){x|=0;y|=0;for(let j=Math.max(0,y);j<Math.min(clipB,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++)fb[j*W+i]=c}
-function dith(x,y,w,h,c,k=0){x|=0;y|=0;for(let j=Math.max(0,y);j<Math.min(clipB,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++)if(((i+j+k)&1)===0)fb[j*W+i]=c}
+function px(x,y,c){x=(x+TX)|0;y|=0;if(x>=0&&x<W&&y>=0&&y<clipB)fb[y*W+x]=c}
+function rect(x,y,w,h,c){x=(x+TX)|0;y|=0;for(let j=Math.max(0,y);j<Math.min(clipB,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++)fb[j*W+i]=c}
+function dith(x,y,w,h,c,k=0){x=(x+TX)|0;y|=0;for(let j=Math.max(0,y);j<Math.min(clipB,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++)if(((i+j+k)&1)===0)fb[j*W+i]=c}
 function box(x,y,w,h,c){rect(x,y,w,1,c);rect(x,y+h-1,w,1,c);rect(x,y,1,h,c);rect(x+w-1,y,1,h,c)}
 function line(x0,y0,x1,y1,c,step=1,ph=0){x0|=0;y0|=0;x1|=0;y1|=0;const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=ph;for(;;){if(n++%step===0)px(x0,y0,c);if(x0===x1&&y0===y1)break;const q=2*e;if(q>=dy){e+=dy;x0+=sx}if(q<=dx){e+=dx;y0+=sy}}}
 function ring(x,y,r,c,step=1,ph=0){const n=Math.max(8,r*6.3|0);for(let i=0;i<n;i++)if((i+ph)%step===0){const a=i/n*6.2832;px(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),c)}}
@@ -22,7 +22,7 @@ FONT['0']=[0,0xe0,0xa0,0xa0,0xa0,0xe0,0,0];/* 元の0は中の点で8に見え�
 const half=c=>c.charCodeAt(0)<128;
 const tw=s=>{let w=0;for(const c of s)w+=half(c)?(c===' '?4:5):8;return w};
 function text(s,x,y,c=3,bg=-1){x|=0;y|=0;if(bg>=0)rect(x-1,y-1,tw(s)+1,9,bg);for(const ch of s){const g=FONT[ch];if(g)for(let j=0;j<8;j++)for(let i=0;i<8;i++)if(g[j]&(128>>i))px(x+i,y+j,c);x+=half(ch)?(ch===' '?4:5):8}}
-const ctext=(s,y,c,bg)=>text(s,(W-tw(s))/2|0,y,c,bg);
+const ctext=(s,y,c,bg)=>text(s,((W-tw(s))/2|0)-TX,y,c,bg);
 /* 数字は桁幅をそろえる */
 const num=(n,l)=>String(Math.min(n|0,10**l-1)).padStart(l,'0');
 /* ---- 絵の部品 ---- */
@@ -45,7 +45,7 @@ function halo(s){if(s.hl)return s.hl;const h=new Sc(s.w+2,s.h+2).st(s,1,1);const
 let darkBg=false;
 /* mode 1=白黒反転(予兆) 2=影 3=白抜き。x,yは中心 */
 function spr(s,x,y,flip=false,mode=0){if(darkBg&&!s.nh)blit(halo(s),x,y,flip,0);blit(s,x,y,flip,mode)}
-function blit(s,x,y,flip,mode){const X=(x|0)-(s.w>>1),Y=(y|0)-(s.h>>1);for(let j=0;j<s.h;j++){const yy=Y+j;if(yy<0||yy>=clipB)continue;for(let i=0;i<s.w;i++){const xx=X+i;if(xx<0||xx>=W)continue;let c=s.d[j*s.w+(flip?s.w-1-i:i)];if(c===T)continue;if(mode===1)c=3-c;else if(mode===2)c=3;else if(mode===3)c=0;fb[yy*W+xx]=c}}}
+function blit(s,x,y,flip,mode){const X=((x+TX)|0)-(s.w>>1),Y=(y|0)-(s.h>>1);for(let j=0;j<s.h;j++){const yy=Y+j;if(yy<0||yy>=clipB)continue;for(let i=0;i<s.w;i++){const xx=X+i;if(xx<0||xx>=W)continue;let c=s.d[j*s.w+(flip?s.w-1-i:i)];if(c===T)continue;if(mode===1)c=3-c;else if(mode===2)c=3;else if(mode===3)c=0;fb[yy*W+xx]=c}}}
 const frames=(n,fn)=>Array.from({length:n},(_,i)=>fn(i,i/n*Math.PI*2));
 
 /* ================= ドット絵 ================= */
@@ -157,13 +157,13 @@ BG[4]=(()=>{const R=rnd(21),f=strip(),m=strip(),n=strip();
  for(let k=0;k<5;k++){const x=k*64+30,y=30+(k*37)%70;m.e(x,y,13,11,3,1.6,1).f(x-3,y-2,3.4,3,2).p(x-4,y-3,1);for(let q=0;q<5;q++){const a=q*1.25+k;for(let j=0;j<16;j++)m.p(x+Math.cos(a+j*.05)*(12+j),y+Math.sin(a+j*.05)*(10+j),2)}}
  for(let x=0;x<BW;x++){const h=7+Math.sin(x*Math.PI/20)*3+Math.sin(x*Math.PI/32)*2;n.r(x,FH-h,1,h,2).p(x,FH-h,1).r(x,0,1,h-1,2).p(x,h-1,1);if((x%20)<4)n.p(x,FH-3,1).p(x,3,1).p(x,FH-4,3)}
  return{base:3,dark:true,l:[[f,.2],[m,.5],[n,1]],pulse:1}})();
-function drawBG(i,sx,t){const b=BG[i];darkBg=b.dark;const bs=b.base;for(let p=0;p<FH*W;p++)fb[p]=bs;
- b.l.forEach(([s,k],li)=>{let o=(sx*k|0)%BW;for(let y=0;y<FH;y++){let q=y*BW,r=y*W;let oo=o;if(b.bub&&li<2)oo=(o+BW+Math.round(Math.sin(y*.12+t*.03)*1.4))%BW;for(let x=0;x<W;x++){const c=s.d[q+(x+oo)%BW];if(c!==T)fb[r+x]=c}}
-  if(li===0&&b.bub)for(let k=0;k<12;k++){const x=((k*47-sx*.6)%170+170)%170,y=120-((t*.35+k*31)%118);ring(x+Math.sin(t*.05+k)*2,y,1+k%3,0)}
-  if(li===1&&b.pulse)for(let k=0;k<7;k++){const x=((k*53+t*1.6)%200)-20;rect(x,14+k*15,5,1,1);px(x+5,14+k*15,0)}})}
+function drawBG(i,sx,t,all){const b=BG[i];const skip=!all&&i<5&&ter.on;darkBg=b.dark;const bs=b.base;for(let p=0;p<FH*W;p++)fb[p]=bs;
+ b.l.forEach(([s,k],li)=>{if(skip&&li===2)return;let o=(sx*k|0)%BW;for(let y=0;y<FH;y++){let q=y*BW,r=y*W;let oo=o;if(b.bub&&li<2)oo=(o+BW+Math.round(Math.sin(y*.12+t*.03)*1.4))%BW;for(let x=0;x<W;x++){const c=s.d[q+(x+oo)%BW];if(c!==T)fb[r+x]=c}}
+  if(li===0&&b.bub)for(let k=0;k<12;k++){const x=((k*47-sx*.6)%200+200)%200,y=120-((t*.35+k*31)%118);ring(x+Math.sin(t*.05+k)*2,y,1+k%3,0)}
+  if(li===1&&b.pulse)for(let k=0;k<7;k++){const x=((k*53+t*1.6)%230)-20;rect(x,14+k*15,5,1,1);px(x+5,14+k*15,0)}});if(i>4)air(i,t,sx)}
 /* ---- 画面へ出す ---- */
 let cv,cx,img,buf32,pal32=[];
-function setPal(i){pal32=PALS[i].c.map(h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0});document.documentElement.style.setProperty('--lcd0',PALS[i].c[0]);document.documentElement.style.setProperty('--lcd1',PALS[i].c[1])}
+function setPal(c){pal32=c.map(h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0});c.forEach((v,i)=>document.documentElement.style.setProperty('--lcd'+i,v))}
 function initGfx(c){cv=c;cv.width=W;cv.height=H;cx=cv.getContext('2d');img=cx.createImageData(W,H);buf32=new Uint32Array(img.data.buffer)}
 let fade=0;/* +で暗く -で明るく、番号ごとずらす */
 function present(sx=0,sy=0){for(let y=0;y<H;y++)for(let x=0;x<W;x++){let X=x,Y=y;if(y<FH){X=x+sx;Y=y+sy;if(X<0)X=0;if(X>=W)X=W-1;if(Y<0)Y=0;if(Y>=FH)Y=FH-1}let c=fb[Y*W+X]+fade;c=c<0?0:c>3?3:c;buf32[y*W+x]=pal32[c]}cx.putImageData(img,0,0)}

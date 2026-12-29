@@ -1,4 +1,4 @@
-/* 音：矩形波2＋波形1＋ノイズ1の4声だけ。効果音が鳴る間は同じ声のBGMが引っ込む（当時の本体と同じ） */
+/* 音：矩形波2＋波形1＋ノイズ1の4声だけ。効果音が鳴る間は同じ声のBGMが引っ込む（昔のゲーム機と同じ考え方） */
 const Snd=(()=>{
 let AC=null,master,chG=[],waves={},nb=[],muted=false,cur=null,timer=0,step=0,next=0,duck=[0,0,0,0],curName='';
 const F=n=>440*2**((n-69)/12),NI={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
@@ -12,6 +12,11 @@ s1:{bpm:108,c:'Dm Bb Dm A Dm Bb Gm A Bb C Dm Dm Gm Dm A A',b:'half',p:'drip',d:'
 s2:{bpm:128,c:'Cm Cm Ab Bb Cm Cm Fm G Ab Bb Cm Eb Fm G Cm G',b:'gal',p:'stab',d:'k--ks-k-k-k-s-ss',du:2,m:'c5:4 c5:2 eb5:2 g5:6 f5:2|eb5:4 d5:2 c5:2 g4:8|c5:4 c5:2 eb5:2 ab5:6 g5:2|f5:4 d5:4 bb4:8|c5:4 c5:2 eb5:2 g5:4 c6:4|bb5:4 g5:2 eb5:2 c5:8|f5:4 g5:2 ab5:2 c6:4 ab5:4|g5:8 b4:4 d5:4|eb5:6 f5:2 ab5:8|f5:6 g5:2 bb5:8|g5:6 ab5:2 c6:4 g5:4|bb5:8 g5:8|ab5:4 g5:4 f5:4 c5:4|g5:4 f5:4 d5:4 b4:4|c5:6 d5:2 eb5:4 g5:4|d5:4 b4:4 g4:8'},
 s3:{bpm:170,n:12,c:'Em B Em B Am Em B Em C G C B Am Em B B',b:'wal',p:'wal',d:'k---h---h---',du:0,m:'e5:4 g5:2 f#5:2 e5:4|d#5:4 b4:4 b4:4|e5:4 g5:2 f#5:2 g5:4|b5:8 a#5:4|a5:4 c6:2 b5:2 a5:4|g5:4 e5:4 g5:4|f#5:4 d#5:4 b4:4|e5:8 r:4|c5:2 e5:2 g5:4 c6:4|b5:2 a5:2 g5:4 d5:4|e5:2 g5:2 c6:4 e6:4|d#6:8 b5:4|c6:4 a5:4 e5:4|b5:4 g5:4 e5:4|a5:4 f#5:4 d#5:4|b4:4 d#5:4 f#5:4'},
 s4:{bpm:168,c:'Dm Dm Bb C Dm Dm Gm A Bb C F Dm Gm A Dm A',b:'oct',p:'arp',d:'k-hks-h-k-hks-hs',du:1,m:'d5:2 r:1 d5:1 f5:2 d5:2 a5:4 g5:4|f5:2 e5:2 d5:2 c5:2 d5:8|d5:2 r:1 d5:1 f5:2 d5:2 bb5:4 a5:4|g5:2 f5:2 e5:2 g5:2 c6:8|d6:4 c6:2 a5:2 f5:4 a5:4|d5:2 f5:2 a5:2 d6:2 f6:8|d6:4 bb5:4 g5:4 bb5:4|a5:8 c#6:4 e6:4|f6:6 d6:2 bb5:8|e6:6 c6:2 g5:8|c6:4 a5:4 f5:4 a5:4|d6:8 a5:8|bb5:3 a5:3 g5:2 d6:4 bb5:4|c#6:3 b5:3 a5:2 e6:4 c#6:4|d6:2 a5:2 f5:2 d5:2 a5:2 f5:2 d5:2 a4:2|e5:4 c#5:4 a4:8'},
+su:{bpm:120,c:'Em Em C B Em G Am B',b:'gal',p:'drip',d:'k--hs-h-k-k-s-h-',du:1,m:'e5:3 g5:3 f#5:2 e5:4 b4:4|e5:3 g5:3 a5:2 b5:8|c6:4 b5:2 g5:2 e5:4 g5:4|f#5:6 d#5:2 b4:8|e5:3 g5:3 f#5:2 e5:4 g5:4|b5:4 d6:4 b5:4 g5:4|a5:4 c6:4 b5:4 a5:4|f#5:4 d#5:4 b4:4 d#5:4'},
+si:{bpm:134,c:'Am G F G Am C F E',b:'half',p:'arp',d:'k-h-h-h-s-h-h-hh',du:0,m:'a5:2 e5:2 a5:2 b5:2 c6:4 b5:4|b5:2 g5:2 b5:2 c6:2 d6:8|c6:2 a5:2 c6:2 d6:2 e6:4 c6:4|d6:4 b5:4 g5:8|e6:6 d6:2 c6:4 a5:4|g5:4 c6:4 e6:4 d6:4|c6:4 a5:4 f5:4 a5:4|g#5:4 b5:4 e6:8'},
+sv:{bpm:104,c:'Cm Ab Cm G Fm Cm Ab G',b:'half',p:'echo',d:'k---h-h-s---h---',du:2,m:'c5:4 eb5:4 g5:6 ab5:2|g5:4 eb5:4 c5:8|c5:4 d5:2 eb5:2 g5:4 c6:4|b5:8 g5:8|ab5:6 g5:2 f5:4 ab5:4|g5:6 eb5:2 c5:8|ab4:4 c5:4 eb5:4 ab5:4|g5:4 f5:4 d5:4 b4:4'},
+sf:{bpm:168,c:'Dm Dm Bb A Dm F Gm A',b:'oct',p:'arp',d:'k-hks-h-k-kks-ss',du:2,m:'d5:2 f5:2 a5:4 g#5:4 a5:4|d5:2 f5:2 a5:2 d6:2 c6:4 a5:4|bb5:4 a5:2 g5:2 f5:4 d5:4|e5:4 a5:4 c#6:8|d6:4 a5:2 f5:2 d6:4 e6:4|f6:4 c6:4 a5:4 c6:4|bb5:3 a5:3 g5:2 bb5:4 d6:4|c#6:4 a5:4 e5:4 a5:4'},
+sp:{bpm:138,c:'F G Am Am F G C E',b:'half',p:'arp8',d:'k-----h-s---h-k-',du:1,m:'c6:6 a5:2 f5:8|d6:6 b5:2 g5:8|e6:4 c6:4 a5:4 c6:4|e6:12 r:4|f6:4 e6:4 c6:4 a5:4|g5:4 b5:4 d6:4 g6:4|e6:6 d6:2 c6:4 g5:4|g#5:4 b5:4 e6:8'},
 b0:{bpm:164,c:'Em Em C D Em Em C B',b:'oct',p:'arp',d:'k-hhs-h-k-khs-hs',du:2,m:'e5:2 e5:2 b5:2 e5:2 a5:2 g5:2 f#5:2 d5:2|e5:2 e5:2 b5:2 e5:2 d6:4 b5:4|c6:3 b5:3 g5:2 e5:4 g5:4|f#5:3 g5:3 a5:2 d6:8|e6:4 d6:2 b5:2 g5:4 b5:4|e5:2 g5:2 b5:2 e6:2 d6:4 b5:4|c6:4 b5:2 a5:2 g5:4 e5:4|d#5:4 f#5:4 b5:4 a5:4'},
 b1:{bpm:150,c:'Gm Gm Eb D Gm Cm D D',b:'gal',p:'echo',d:'k-k-s---k-kks-ss',du:1,m:'g4:2 a4:2 bb4:2 c5:2 d5:4 c#5:4|d5:4 g5:4 f#5:4 g5:4|eb5:3 g5:3 bb5:2 a5:4 g5:4|f#5:8 d5:4 a4:4|bb5:4 a5:2 g5:2 d5:4 g5:4|c6:4 bb5:2 ab5:2 g5:4 eb5:4|f#5:2 a5:2 d6:2 c6:2 a5:4 f#5:4|d5:2 eb5:2 d5:2 c5:2 a4:4 f#4:4'},
 b2:{bpm:174,c:'Cm Cm Ab G Cm Fm G G',b:'gal',p:'stab',d:'kkh-s-h-kkh-s-ss',du:2,m:'c5:1 r:1 c5:2 g5:4 f#5:4 g5:4|c5:1 r:1 c5:2 ab5:4 g5:4 eb5:4|ab5:4 c6:4 eb6:4 c6:4|b5:4 g5:4 d5:4 g5:4|c6:6 bb5:2 g5:4 eb5:4|f5:4 ab5:4 c6:4 ab5:4|g5:2 g5:2 b5:2 g5:2 d6:2 g5:2 b5:2 g5:2|f5:4 d5:4 b4:4 g4:4'},
@@ -39,7 +44,7 @@ function compile(k){const s=SONGS[k];if(s.ev)return s;const N=s.n||16,cs=s.c.spl
  if(s.p==='echo')mel.forEach((m,i)=>{if(m)ev[(i+3)%s.len].push([1,m[0],Math.min(m[1],3),.34])});return s}
 function init(){if(AC)return;try{const K=window.AudioContext||window.webkitAudioContext;AC=new K();
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
- master=AC.createGain();master.gain.value=muted?0:.33;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9500;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=45;const cp=AC.createDynamicsCompressor();cp.threshold.value=-10;cp.ratio.value=4;master.connect(lp).connect(hp).connect(cp).connect(AC.destination);
+ master=AC.createGain();master.gain.value=muted?0:.29;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9500;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=45;const cp=AC.createDynamicsCompressor();cp.threshold.value=-10;cp.ratio.value=4;master.connect(lp).connect(hp).connect(cp).connect(AC.destination);
  for(let i=0;i<4;i++){const g=AC.createGain();g.gain.value=1;g.connect(master);chG.push(g)}
  [.125,.25,.5].forEach((d,i)=>{const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=Math.sin(2*Math.PI*k*d)/(k*Math.PI)*2;im[k]=(1-Math.cos(2*Math.PI*k*d))/(k*Math.PI)*2}waves[i]=AC.createPeriodicWave(re,im,{disableNormalization:true})});
  /* 波形メモリ：32段・4ビットのざらっとした低音 */
@@ -88,7 +93,7 @@ return{SONGS,compile,
  play(k){curName=k;cur=compile(k);step=0;next=AC?AC.currentTime+.06:0;if(!timer)timer=setInterval(tick,25)},
  stop(){cur=null;curName=''},
  fx(k){if(!AC||AC.state!=='running'||muted)return;try{FX[k](AC.currentTime+.002)}catch(_){}},
- get muted(){return muted},setMute(m){muted=m;if(master)master.gain.value=m?0:.33},
+ get muted(){return muted},setMute(m){muted=m;if(master)master.gain.value=m?0:.29},
  hold(on){if(!AC)return;on?AC.suspend():AC.resume().catch(()=>{})},
  get name(){return curName},get ac(){return AC}}
 })();
