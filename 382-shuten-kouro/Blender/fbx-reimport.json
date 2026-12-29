@@ -1,0 +1,143 @@
+[
+  {
+    "file": "Bamboo.fbx",
+    "meshes": 30,
+    "vertices": 612,
+    "bounds_xyz": [
+      1.476,
+      0.815,
+      2.5
+    ],
+    "materials": [
+      "BambooGreen",
+      "Leaf"
+    ]
+  },
+  {
+    "file": "Kite.fbx",
+    "meshes": 6,
+    "vertices": 202,
+    "bounds_xyz": [
+      1.36,
+      1.552,
+      0.519
+    ],
+    "materials": [
+      "Gold",
+      "Ivory",
+      "Lacquer",
+      "SpiritRed"
+    ]
+  },
+  {
+    "file": "Lantern.fbx",
+    "meshes": 10,
+    "vertices": 246,
+    "bounds_xyz": [
+      0.86,
+      0.86,
+      1.57
+    ],
+    "materials": [
+      "Gold",
+      "Ivory",
+      "Obsidian",
+      "Slate"
+    ]
+  },
+  {
+    "file": "OniBoss.fbx",
+    "meshes": 29,
+    "vertices": 2126,
+    "bounds_xyz": [
+      3.56,
+      4.086,
+      1.56
+    ],
+    "materials": [
+      "Gold",
+      "Ivory",
+      "Jade",
+      "Lacquer",
+      "Obsidian",
+      "SpiritRed"
+    ]
+  },
+  {
+    "file": "Rock.fbx",
+    "meshes": 2,
+    "vertices": 24,
+    "bounds_xyz": [
+      1.5,
+      1.014,
+      1.24
+    ],
+    "materials": [
+      "Indigo",
+      "Slate"
+    ]
+  },
+  {
+    "file": "Sakura.fbx",
+    "meshes": 29,
+    "vertices": 1430,
+    "bounds_xyz": [
+      2.215,
+      1.932,
+      2.436
+    ],
+    "materials": [
+      "Petal",
+      "Sakura",
+      "Wood"
+    ]
+  },
+  {
+    "file": "Ship.fbx",
+    "meshes": 21,
+    "vertices": 668,
+    "bounds_xyz": [
+      3.8,
+      3.3,
+      0.73
+    ],
+    "materials": [
+      "Gold",
+      "Indigo",
+      "Ivory",
+      "Jade",
+      "Lacquer"
+    ]
+  },
+  {
+    "file": "Torii.fbx",
+    "meshes": 10,
+    "vertices": 240,
+    "bounds_xyz": [
+      2.798,
+      0.35,
+      2.283
+    ],
+    "materials": [
+      "Gold",
+      "Lacquer",
+      "Obsidian"
+    ]
+  },
+  {
+    "file": "Wisp.fbx",
+    "meshes": 5,
+    "vertices": 364,
+    "bounds_xyz": [
+      1.56,
+      1.07,
+      0.65
+    ],
+    "materials": [
+      "Gold",
+      "Lacquer",
+      "Obsidian",
+      "SpiritRed"
+    ]
+  }
+]

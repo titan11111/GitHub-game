@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101a2a"><title>朱天航路 | SHUTEN KOURO</title>
+<link rel="stylesheet" href="fc-ios-controller.css"><link rel="stylesheet" href="shuten.css"></head>
+<body><main id="shell"><section id="viewport"><canvas id="unity-canvas" aria-label="朱天航路ゲーム画面" tabindex="-1"></canvas>
+<div id="hud"><span id="hp">耐久 ◆◆◆◆◆</span><span id="phase">月夜の川</span><span id="clock">3:00</span><span id="bombs">霊符 3</span><span id="score">000000</span></div><div id="bossmeter" hidden><span>鬼面</span><progress id="bossbar" max="130" value="130"></progress></div>
+<div id="overlay"><div class="card"><p class="eyebrow">SHUTEN KOURO / 朱漆の霊舟</p><h1 id="headline">朱天航路</h1><p id="detail">月夜の川を越え、神域の鬼面を鎮めよ。</p><p class="hint">移動：十字 / WASD　低速：Shift　霊符：Space　射撃は自動</p><button id="begin" disabled>読み込み中…</button><div id="progress"><span></span></div></div></div></section>
+<section class="fc-control-deck" id="deck" aria-label="操作パネル"><div class="fc-deck-left"><div class="fc-dpad-wrap" id="fc-dpad-wrap" role="group" aria-label="十字キー"><div class="fc-dpad" id="fc-dpad"><div class="fc-dpad-v"></div><div class="fc-dpad-h"></div><div class="fc-dpad-c"></div></div></div></div>
+<div class="fc-deck-center"><button class="fc-sysbtn" id="fc-btn-start" aria-label="ポーズ">Ⅱ</button><button id="mute" aria-pressed="false">♪ 音</button><label>音量 <input id="volume" type="range" min="0" max="1" step=".05" value=".55"></label><label><input type="checkbox" id="reduce"> 演出軽減</label></div>
+<div class="fc-deck-right"><div class="fc-ab"><button class="fc-abbtn fc-abbtn-b" id="fc-btn-b" aria-label="低速">低速</button><button class="fc-abbtn fc-abbtn-a" id="fc-btn-a" aria-label="霊符 ボム">霊符</button></div></div></section></main>
+<script src="fc-ios-controller.js"></script><script src="bridge.js"></script><script>
+const buildUrl = "Build", loaderUrl=buildUrl+"/{{{ LOADER_FILENAME }}}";
+const config={dataUrl:buildUrl+"/{{{ DATA_FILENAME }}}",frameworkUrl:buildUrl+"/{{{ FRAMEWORK_FILENAME }}}",codeUrl:buildUrl+"/{{{ CODE_FILENAME }}}",streamingAssetsUrl:"StreamingAssets",companyName:"TITAN",productName:"Shuten Kouro",productVersion:"1.0"};
+const script=document.createElement("script");script.src=loaderUrl;script.onload=()=>createUnityInstance(document.getElementById("unity-canvas"),config,p=>document.querySelector("#progress span").style.width=(100*p)+"%").then(u=>window.ShutenConnect(u)).catch(e=>window.ShutenLoadError(String(e)));script.onerror=()=>window.ShutenLoadError("Unity build loader missing");document.head.appendChild(script);
+</script></body></html>

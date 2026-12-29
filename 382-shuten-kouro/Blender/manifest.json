@@ -1,0 +1,56 @@
+[
+  {
+    "file": "Ship.fbx",
+    "mesh_objects": 21,
+    "vertices": 572,
+    "bytes": 97884
+  },
+  {
+    "file": "Wisp.fbx",
+    "mesh_objects": 5,
+    "vertices": 364,
+    "bytes": 41116
+  },
+  {
+    "file": "Kite.fbx",
+    "mesh_objects": 6,
+    "vertices": 186,
+    "bytes": 38876
+  },
+  {
+    "file": "OniBoss.fbx",
+    "mesh_objects": 29,
+    "vertices": 2014,
+    "bytes": 178988
+  },
+  {
+    "file": "Torii.fbx",
+    "mesh_objects": 10,
+    "vertices": 112,
+    "bytes": 56236
+  },
+  {
+    "file": "Lantern.fbx",
+    "mesh_objects": 10,
+    "vertices": 150,
+    "bytes": 55676
+  },
+  {
+    "file": "Bamboo.fbx",
+    "mesh_objects": 30,
+    "vertices": 612,
+    "bytes": 117084
+  },
+  {
+    "file": "Rock.fbx",
+    "mesh_objects": 2,
+    "vertices": 24,
+    "bytes": 20492
+  },
+  {
+    "file": "Sakura.fbx",
+    "mesh_objects": 29,
+    "vertices": 1430,
+    "bytes": 143868
+  }
+]
