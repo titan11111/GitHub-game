@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#b9b7a8">
+<title>REVERSE INVADER｜敵の攻撃が、最大の武器になる</title>
+<meta name="description" content="4階調ドット絵とチップチューンの横スクロールシューティング。敵の弾をはね返し、弱った敵を乗っ取れ。全5面。">
+<meta property="og:title" content="REVERSE INVADER">
+<meta property="og:description" content="敵の弾をはね返し、敵を乗っ取る。4階調ドット絵の横スクロールシューティング、全5面。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://titan11111.github.io/GitHub-game/380-reverse-invader/">
+<meta property="og:image" content="https://titan11111.github.io/GitHub-game/380-reverse-invader/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="fc-ios-controller.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <div id="top">
+    <div id="bezel">
+      <div id="led" aria-hidden="true"></div>
+      <div id="lcd"><canvas id="cv" width="160" height="144" aria-label="ゲーム画面"></canvas><div id="grid"></div></div>
+    </div>
+    <div id="brand">TITAN <i>POCKET</i></div>
+  </div>
+  <div class="fc-control-deck" id="deck">
+    <div class="fc-deck-left"><div class="fc-dpad-wrap" id="fc-dpad-wrap" role="group" aria-label="十字キー"><div class="fc-dpad" id="fc-dpad"><div class="fc-dpad-v"></div><div class="fc-dpad-h"></div><div class="fc-dpad-c"></div></div></div></div>
+    <div class="fc-deck-center">
+      <button class="fc-sysbtn" id="fc-btn-start" aria-label="スタート・一時停止"></button><span class="cap">START<br>ポーズ</span>
+      <button class="fc-sysbtn" id="fc-btn-select" aria-label="セレクト・音の入切"></button><span class="cap">SELECT<br>おと</span>
+    </div>
+    <div class="fc-deck-right"><div class="fc-ab"><button class="fc-abbtn fc-abbtn-b" id="fc-btn-b" aria-label="B 乗っ取り"><i>B</i></button><button class="fc-abbtn fc-abbtn-a" id="fc-btn-a" aria-label="A 反転"><i>A</i></button><span class="lab la">はねかえす</span><span class="lab lb">のっとる</span></div></div>
+  </div>
+</div>
+<script src="font.js"></script>
+<script src="gfx.js"></script>
+<script src="audio.js"></script>
+<script src="fc-ios-controller.js"></script>
+<script src="boss.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

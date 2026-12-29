@@ -1,0 +1,51 @@
+/* 本体の外側。操作帯は下25%を必ず確保し、縦に余れば広げる（ゲーム画面には重ねない） */
+:root{--ph:max(25dvh,calc(100dvh - var(--sh,300px) - 92px));--fc-shell:#cbc8ba;--fc-shell-lo:#b3b0a1;--fc-shell-line:#8f8c7e;--fc-a:#8e2f52;--fc-a-lo:#6d2140;--fc-b:#8e2f52;--fc-b-lo:#6d2140}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2a2b2e;overscroll-behavior:none}
+body{position:fixed;inset:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+#shell{position:absolute;inset:0;display:flex;flex-direction:column;background:#cbc8ba}
+#top{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-top:env(safe-area-inset-top)}
+#bezel{position:relative;background:#55565f;border-radius:10px 10px calc(var(--bp,14px)*2.4) 10px;padding:var(--bp,14px)}
+#led{position:absolute;left:calc((var(--bp,14px) - 5px)/2);top:34%;width:5px;height:5px;border-radius:50%;background:#c33}
+#lcd{position:relative;line-height:0;background:var(--lcd1)}
+#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+#grid{position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(90deg,var(--lcd0) var(--dp,1px),transparent 0),linear-gradient(var(--lcd0) var(--dp,1px),transparent 0);background-size:var(--dot,2px) var(--dot,2px)}
+#brand{font-weight:800;font-size:13px;letter-spacing:.06em;color:#3b3f73}
+#brand i{letter-spacing:.02em}
+.fc-control-deck{flex:0 0 var(--ph);height:var(--ph);background:#cbc8ba;border-top:0;box-shadow:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.fc-control-deck::before{display:none}
+.fc-dpad-wrap{width:min(40vw,calc(var(--ph) - 24px),164px);height:min(40vw,calc(var(--ph) - 24px),164px)}
+.fc-ab{width:min(42vw,calc(var(--ph) - 16px),172px);height:min(42vw,calc(var(--ph) - 16px),172px)}
+.fc-abbtn{width:clamp(56px,18vw,76px);height:clamp(56px,18vw,76px)}
+.fc-abbtn i{color:#f1dbe4;font-family:inherit;font-weight:800;font-size:20px}
+.fc-abbtn-a,.fc-abbtn-b{background:#8e2f52;box-shadow:0 4px 0 #4d1530;border-color:#5f1c39}
+.lab{position:absolute;font-size:11px;font-weight:700;color:#3b3f73;white-space:nowrap;pointer-events:none}
+.la{right:0;top:calc(8% + clamp(56px,18vw,76px) + 7px)}
+.lb{left:0;bottom:calc(8% + clamp(56px,18vw,76px) + 3px)}
+.fc-deck-center{gap:3px}
+.fc-sysbtn{width:58px;height:26px;background:#77777c;box-shadow:0 2px 0 #47474b;overflow:visible}
+.fc-sysbtn::after{content:"";position:absolute;inset:-9px -6px}
+.cap{font-size:10px;line-height:1.25;font-weight:700;color:#3b3f73;text-align:center;margin:2px 0 8px;pointer-events:none}
+/* 横持ち：画面を中央、操作は左右 */
+@media (orientation:landscape){
+ #shell{display:block}
+ #top{position:absolute;inset:0;padding:0}
+ #brand{display:none}
+ .fc-control-deck{position:absolute;inset:0;height:100%;background:none;pointer-events:none}
+ .fc-control-deck>*{pointer-events:none}
+ .fc-dpad-wrap,.fc-ab,.fc-sysbtn{pointer-events:auto}
+ .fc-deck-left,.fc-deck-right{position:absolute;bottom:0;top:0;height:auto;align-items:flex-end;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ .fc-deck-left{left:0;width:calc((100vw - var(--sw,300px))/2);justify-content:center;padding-left:env(safe-area-inset-left)}
+ .fc-deck-right{right:0;width:calc((100vw - var(--sw,300px))/2);justify-content:center;padding-right:env(safe-area-inset-right)}
+ .fc-deck-center{position:static}
+ .fc-dpad-wrap{width:min(40dvh,170px,calc((100vw - var(--sw,300px))/2 - 20px));height:min(40dvh,170px,calc((100vw - var(--sw,300px))/2 - 20px));min-width:0;min-height:0}
+ .fc-ab{width:min(44dvh,176px,calc((100vw - var(--sw,300px))/2 - 16px));height:min(42dvh,170px);min-width:0;min-height:0}
+ .fc-abbtn{width:clamp(48px,17dvh,72px);height:clamp(48px,17dvh,72px)}
+ .la{top:calc(8% + clamp(48px,17dvh,72px) + 7px)}.lb{bottom:calc(8% + clamp(48px,17dvh,72px) + 3px)}
+ #fc-btn-select,#fc-btn-start{position:absolute;top:max(22px,env(safe-area-inset-top))}
+ #fc-btn-select{left:calc((100vw - var(--sw,300px))/4 - 29px)}
+ #fc-btn-start{right:calc((100vw - var(--sw,300px))/4 - 29px)}
+ .cap{position:absolute;top:max(54px,calc(env(safe-area-inset-top) + 32px));width:70px}
+ #fc-btn-start+.cap{right:calc((100vw - var(--sw,300px))/4 - 35px)}
+ #fc-btn-select+.cap{left:calc((100vw - var(--sw,300px))/4 - 35px)}
+}
