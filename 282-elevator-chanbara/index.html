@@ -588,14 +588,19 @@ function overlay(){
   }
 }
 
+// ヒットストップ中は、斬られた側の絵だけを左右に震わせる（当たり判定の位置は動かさない）
+function buzzDraw(c,...a){
+  const k=S.hitstop>0&&(c.st==='hit'||c.st==='dead')?(S.hitstop%4<2?1:-1)*Math.min(4,1+S.hitstop*.2):0;
+  ctx.save();ctx.translate(k,0);drawChar(c,...a);ctx.restore();
+}
 function draw(){
   ctx.save();
   const s=S.shake;
   if(s>.4)ctx.translate(rnd(-s,s),rnd(-s,s));
   bg();shafts();
   const first=S.p.y>S.e.y?S.e:S.p, second=first===S.p?S.e:S.p;
-  drawChar(first,first.isP?'#101a2b':'#1a0f12',first.isP?'#dbe6f2':'#c0342b');
-  drawChar(second,second.isP?'#101a2b':'#1a0f12',second.isP?'#dbe6f2':'#c0342b');
+  buzzDraw(first,first.isP?'#101a2b':'#1a0f12',first.isP?'#dbe6f2':'#c0342b');
+  buzzDraw(second,second.isP?'#101a2b':'#1a0f12',second.isP?'#dbe6f2':'#c0342b');
   fx();
   ctx.restore();
   if(S.flash>.02){ctx.fillStyle='rgba(255,240,220,'+S.flash*.55+')';ctx.fillRect(0,0,W,H);}

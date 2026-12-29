@@ -329,7 +329,7 @@ class Fighter{
     if(any){const k=rs>1.4?1.6:1;hitstop=(d.kd?.12:.07)*k;shake=(d.kd?.25:.1)*k;}
     return any;
   }
-  takeHit(d,dir,pow){
+  takeHit(d,dir,pow){this.bz=1;
     this.hp=Math.max(0,this.hp-d.dmg*(pow||1));this.facing=-dir;this.t=0;this.vz=0;
     // ボスはダウン耐性つき。ダウン属性3発、または体力1/4以下でようやく倒れる
     let kd=!!d.kd;
@@ -545,8 +545,12 @@ function loop(){
   }else if(paused||autoHold){
     clearBuf();
   }else if(hitstop>0){
+    // 当たって止まっている間は、殴られた側の見た目だけを左右に震わせる（this.x は動かさない）
+    const k=(Math.floor(performance.now()/33)%2?1:-1)*.045;
+    for(const e of [player,...enemies])if(e.bz)e.root.position.x=e.x+k;
     hitstop-=dt;
   }else{
+    for(const e of [player,...enemies])e.bz=0;
     const it=playerIntent();
     player.update(dt,it,enemies);
     for(const e of enemies)e.update(dt,ai(e,dt),[player]);
