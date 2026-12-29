@@ -14,10 +14,16 @@ export function knightUp(a){
   const pts=[]; a.o.traverse(m=>{ if(!m.isSkinnedMesh||!/Knight_Breast/.test(m.name)||m.material.name!=='Steel')return; const P=m.geometry.attributes.position, p=V(); for(let i=0;i<P.count;i++){ p.fromBufferAttribute(P,i); m.applyBoneTransform(i,p); p.applyMatrix4(m.matrixWorld); if(p.y>hp.y)pts.push(p.clone()) } });
   const front=y=>{ let z=-1e9; for(const p of pts)if(Math.abs(p.x-c.x)<.045&&Math.abs(p.y-y)<.04)z=Math.max(z,p.z); return z>-1e8?z:ez };
   const H=new THREE.Group();
-  // 光る目：つり上がった形。まわりに光をにじませる
-  const glow=new THREE.MeshBasicMaterial({color:'#bff6ff',toneMapped:false}), halo=new THREE.MeshBasicMaterial({color:'#35c8ff',transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
-  for(const s of[-1,1]){ const x=c.x+s*.035; add(H,new THREE.SphereGeometry(1,16,10).scale(.029,.0095,.007),glow,x,ey,ez+.004,0,0,s*.3); add(H,new THREE.SphereGeometry(1,16,10).scale(.050,.022,.009),halo,x,ey,ez+.006,0,0,s*.3);
-    add(H,new THREE.BoxGeometry(.062,.010,.012),steel,x,ey+.022,ez+.004,0,0,s*.3); // まゆの張り出し
+  // 目：形は見せず、面甲の細いのぞき穴の奥からぼんやり光らせる
+  const faceZ=(x,y)=>{ let z=-1e9; for(const p of pts)if(Math.abs(p.x-x)<.022&&Math.abs(p.y-y)<.035)z=Math.max(z,p.z); return z>-1e8?z:ez-.01 };
+  const tex=(()=>{ const v=document.createElement('canvas'); v.width=v.height=64; const g=v.getContext('2d'), q=g.createRadialGradient(32,32,0,32,32,32); q.addColorStop(0,'rgba(255,255,255,1)'); q.addColorStop(.25,'rgba(255,255,255,.55)'); q.addColorStop(.6,'rgba(255,255,255,.14)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.fillRect(0,0,64,64); const t=new THREE.CanvasTexture(v); t.colorSpace=THREE.SRGBColorSpace; return t })();
+  const lamp=(color,opacity)=>{ const m=new THREE.MeshBasicMaterial({map:tex,color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}); m.userData.o=opacity; lamps.push(m); return m }, lamps=[];
+  const core=lamp('#8fe9ff',.95), aura=lamp('#1f9dff',.52);
+  // のぞき穴：面の丸みに沿った黒い帯
+  for(let i=-4;i<=4;i++){ const x=c.x+i*.0175; add(H,new THREE.BoxGeometry(.019,.024-Math.abs(i)*.0016,.006),dark,x,ey+Math.abs(i)*.0009,faceZ(x,ey)+.002,0,i*.11,0) }
+  for(const s of[-1,1]){ const x=c.x+s*.034, z=faceZ(x,ey)+.0065;
+    add(H,new THREE.PlaneGeometry(.042,.017),core,x,ey,z,0,s*.22,s*.14).castShadow=false;
+    add(H,new THREE.PlaneGeometry(.11,.062),aura,x,ey-.006,z+.004,0,s*.22,s*.08).castShadow=false;
     add(H,new THREE.SphereGeometry(.014,14,10),gold,c.x+s*(rx+.002),ey,c.z+.01); add(H,new THREE.TorusGeometry(.022,.004,8,20),gold,c.x+s*(rx+.001),ey,c.z+.01,0,Math.PI/2,0) }
   // 口もとの縦の空気穴と、鼻すじ・頭の稜線
   for(let i=-2;i<=2;i++)add(H,new THREE.BoxGeometry(.0065,.052-Math.abs(i)*.007,.006),dark,c.x+i*.017,ey-.064,front(ey-.064)+.003-Math.abs(i)*.005);
@@ -37,5 +43,5 @@ export function knightUp(a){
       if(i===1&&f!=='Thumb'){ const K=new THREE.Group(); add(K,new THREE.SphereGeometry(.0128,12,8),gold,0,0,0); K.position.copy(a.o.worldToLocal(p0.clone())); a.o.add(K); a.o.updateMatrixWorld(true); b.attach(K) } } }
   for(const S of['Left','Right']){ const h=a.bone(S+'Hand'), m1=a.bone(S+'HandMiddle1'); if(!h||!m1)continue; a.o.updateMatrixWorld(true); const p0=h.getWorldPosition(V()), p1=m1.getWorldPosition(V()), d=p1.clone().sub(p0), G=new THREE.Group(); add(G,new THREE.CapsuleGeometry(.026,d.length()*.55,4,12).scale(1.25,1,.72),steel,0,0,0); add(G,new THREE.TorusGeometry(.031,.006,8,20).rotateX(Math.PI/2),gold,0,-d.length()*.45,0); G.position.copy(a.o.worldToLocal(p0.clone().addScaledVector(d,.5))); G.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); a.o.add(G); a.o.updateMatrixWorld(true); h.attach(G) }
   let last=null; const v=V(0,0,0); let t=0;
-  return { tick(dt){ if(dt<=0)return; t+=dt; head.updateWorldMatrix(true,false); const p=head.getWorldPosition(V()); if(last&&p.distanceTo(last)<1){ v.lerp(p.clone().sub(last).divideScalar(dt),Math.min(1,dt*6)) } last=p; const f=V(Math.sin(a.yaw),0,Math.cos(a.yaw)), along=v.dot(f), side=v.x*f.z-v.z*f.x;
+  return { tick(dt){ if(dt<=0)return; t+=dt; const breath=.82+Math.sin(t*2.1)*.13+Math.sin(t*7.3)*.05; for(const m of lamps)m.opacity=m.userData.o*breath; head.updateWorldMatrix(true,false); const p=head.getWorldPosition(V()); if(last&&p.distanceTo(last)<1){ v.lerp(p.clone().sub(last).divideScalar(dt),Math.min(1,dt*6)) } last=p; const f=V(Math.sin(a.yaw),0,Math.cos(a.yaw)), along=v.dot(f), side=v.x*f.z-v.z*f.x;
       P.quaternion.copy(q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.clamp(along*.22-v.y*.2,-.35,.8)+Math.sin(t*3.1)*.05,Math.sin(t*2.3)*.09+THREE.MathUtils.clamp(side*.2,-.5,.5),0))) } } }
