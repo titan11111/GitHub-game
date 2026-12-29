@@ -1,5 +1,5 @@
 // 必殺技。問題の言葉は使わない。山・月・鋼・日の出をもとにした、このゲームだけの技
-import * as THREE from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {P} from './world.js'; import {sfx} from './audio.js'; import {burst,wear} from './elem.js'; import {gourd,biao} from './weapon.js'; import {Mat,shiny} from './gfx.js'; import {maniacStep} from './maniac.js';
+import {grand} from './grand.js'; import * as THREE from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {P} from './world.js'; import {sfx} from './audio.js'; import {burst,wear} from './elem.js'; import {gourd,biao} from './weapon.js'; import {Mat,shiny} from './gfx.js'; import {maniacStep} from './maniac.js';
 import {dosojin} from './dosojin.js';
 import {WP} from './weapon.js';
 let CLUB,DOSO; const UP=new THREE.Vector3(0,1,0);
@@ -60,7 +60,7 @@ const booksJ=({F,q,s,e,V,f,pal,D,hit})=>{ const wp=q.a.wp, hand=n=>q.a.bone(n).g
  if(f===106){ if(near){ const lay=e.st==='down'; if(lay)e.st='stun'; hit({d:140,z:1.2,up:.125,down:1,hs:18,chip:.3}); if(lay&&e.st==='down')e.a.play('down',{loop:false,force:true,fade:.06,from:e.a.len('down')*.55}) } const x=near?s.ex:q.x+D*1.4; V.boom.fire(...P(x,0,1).toArray(),{size:1.6,pal}); V.word('ドゴォッ！',P(x,0,2.05),pal,.95,.8); for(let n=0;n<10;n++){ const o=toss(s,pal), a=P(x,0,1.05), vx=(Math.random()-.35)*2.6, vl=(Math.random()-.5)*2.4, vy=1.5+Math.random()*2.5; o.position.copy(a); V.add(o,.8,(m,t)=>{ const w=t*.8; m.position.set(a.x+vl*w,a.y+vy*w-4*w*w,a.z-D*vx*w); m.scale.setScalar(.4*(t>.75?(1-t)*4:1)); m.rotation.x=w*9; m.rotation.z=w*7 }) } for(let n=0;n<16;n++)leaf(V,x,1.3,D,1); F.shake=.32; sfx('boom') }
  if(f===112&&wp)wp.show(true); if(f>112&&f<136&&f%4===0)leaf(V,q.x+D*.3,1.9,D,1); if(f===126||f===131)sfx('hit',.3);
  if(f>=140)F.idle(q) };
-export function step(F,q){ const s=q.sp,e=s.foe,V=F.vfx,f=q.f,pal=s.pal,D=q.dir,mine=q===F.A, hit=h=>F.hurt(e,q,{pal,hs:6,...h,d:h.d*s.mul,br:s.sup&&mine});
+export function step(F,q){ const s=q.sp,e=s.foe,V=F.vfx,f=q.f,pal=s.pal,D=q.dir,mine=q===F.A, hit=h=>{ const ok=F.hurt(e,q,{pal,hs:6,...h,d:h.d*s.mul,br:s.sup&&mine}); if(ok&&!s.big){ s.big=1; const el=s.kind==='mn_mizu'?'water':s.kind==='mn_ryu'?'fire':q.el; grand(V,el,e.x,D,s.sup?1:.55); if(s.sup&&el==='water')F.ui.flash('#2a7ad8') } return ok };
   if(s.kind.startsWith('mn_'))return maniacStep(F,q);
   K[s.kind]({F,q,s,e,V,f,pal,D,hit,mine}) }
 const K={

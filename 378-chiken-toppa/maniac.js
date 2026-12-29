@@ -1,5 +1,5 @@
 // ラスボス格闘マニア専用の技。連続拳（右→左→踏みこみアッパー）、回転三連脚、羅漢水神撃、煉獄龍撃、分身、叩きつけ
-import * as THREE from 'three'; import {P} from './world.js'; import {sfx} from './audio.js'; import {make} from './actor.js';
+import {grand} from './grand.js'; import * as THREE from 'three'; import {P} from './world.js'; import {sfx} from './audio.js'; import {make} from './actor.js';
 const R=Math.random, lim=(F,x)=>Math.max(F.cx-3.7,Math.min(F.cx+3.7,x));
 const face=(q,e)=>{ q.dir=e.x>q.x?1:-1; q.a.yaw=q.dir>0?Math.PI:0 };
 const play=(q,c,speed=1,loop=false)=>q.a.play(q.a.has(c)?c:'f_idle',{loop,force:true,fade:.05,speed});
@@ -135,4 +135,4 @@ const K={
   if(n>=112)F.idle(q) }
 };
 export function maniacStep(F,q){ const s=q.sp, e=s.foe, f=q.f; if(f===1)q.inv=0;
-  const hit=h=>F.hurt(e,q,{pal:s.pal,hs:6,...h,d:h.d*s.mul}); K[s.id](F,q,e,s,f,hit) }
+  const hit=h=>{ const ok=F.hurt(e,q,{pal:s.pal,hs:6,...h,d:h.d*s.mul}); if(ok&&!s.big){ s.big=1; const el={mn_mizu:'water',mn_ryu:'fire',mn_slam:'earth'}[s.id]; if(el)grand(F.vfx,el,e.x,q.dir,1) } return ok }; K[s.id](F,q,e,s,f,hit) }
