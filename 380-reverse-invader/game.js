@@ -34,10 +34,11 @@ turret:{hp:4,r:7,sc:200,upd(f){f.x=f.x>40?f.x-.12:f.x;f.y=f.y0+Math.sin(f.age*.0
 };
 function fireAt(f,per,off,fn){per*=(set.easy?1.45:1)*(1-G.stage*.05);per|=0;const q=(f.age+per-off)%per;if(f.x<14||f.x>W-2)return;if(q===per-22){f.tel=22}if(q===0)fn()}
 function spawn(t,x,y,o={}){const e=E[t],f={t,x,y,y0:y,hp:e.hp,max:e.hp,r:e.r,weak:0,fl:0,age:0,ph:rand(0,TAU),tel:0,hackable:1,link:t,score:e.sc,touch:1,n:0,...o};if(e.init)e.init(f);f.hit=(d,k,x,y)=>hitFoe(f,d,k,x,y);foes.push(f);return f}
-function weaken(f){f.weak=set.easy?400:300;f.hp=Math.max(f.hp-2,Math.min(f.max,1.6));f.tel=0;Snd.fx('weak');gain(50);pop(f.x,f.y-10,'!')}
+/* wg＝弱った直後の猶予。まとめて返した弾の2発目以降で倒してしまわないため */
+function weaken(f){f.wg=50;f.weak=set.easy?400:300;f.hp=Math.max(f.hp-2,Math.min(f.max,1.6));f.tel=0;Snd.fx('weak');gain(50);pop(f.x,f.y-10,'!')}
 function hitFoe(f,d,k,x,y){if(f.y<0)return false;
  if(f.sh>0){if(k==='rev'||k==='throw'){f.sh=0;spark(f.x,f.y,10,1);Snd.fx('boom');boom(f.x+5,f.y)}else{f.sh--;f.fl=3;Snd.fx('ping');spark(x,y,1);if(!f.sh){spark(f.x,f.y,10,1);boom(f.x+5,f.y);Snd.fx('boom')}return false}}
- f.fl=4;if(k==='rev'){if(!f.weak&&!(f.jam)){weaken(f);return true}d=6}else if(f.weak&&k==='shot')d*=.3;
+ f.fl=4;if(k==='rev'){if(!f.weak&&!(f.jam)){weaken(f);return true}d=6}else if(f.weak&&k==='shot')d*=.18;
  f.hp-=d;Snd.fx('hit');spark(x,y,2);if(f.hp<=0)killFoe(f,k);return true}
 function killFoe(f,k){f.gone=1;boom(f.x,f.y);spark(f.x,f.y,8);Snd.fx('boom');const s=f.score*(k==='rev'?2:1);gain(s);if(k==='rev')up();pop(f.x,f.y-4,String(s*G.mul));G.shake=Math.max(G.shake,4);drop(f,1)}
 function drop(f,n){G.drop+=n;if(G.drop>=13){G.drop=0;items.push({x:f.x,y:f.y,k:P.hp<P.max?'heart':'star',vx:-.45,t:0})}}
@@ -48,10 +49,10 @@ function hurt(){if(P.inv>0||P.dead||G.st!=='play'||(B&&B.dead))return;
  if(P.hp<=0){P.dead=1;P.link=null;Snd.stop();Snd.fx('bigboom');G.shake=24}}
 const pshot=(x,y,a,s,d,k)=>pb.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,d,k,t:0,seen:null});
 function nearest(x,y,fn){let b=null,m=1e9;for(const f of foes){if(f.gone||f.off||f.x>W-2||f.x<2||f.y<0||(fn&&!fn(f)))continue;const d=dist(f.x,f.y,x,y);if(d<m){m=d;b=f}}return b}
-function doReverse(){let n=0,just=0;for(let i=eb.length-1;i>=0;i--){const b=eb[i],d=dist(b.x,b.y,P.x,P.y);if(d>27+b.r)continue;n++;const j=d<14;if(j)just++;
+function doReverse(){let n=0,just=0;const used=P.rt=P.rev===9||!P.rt?new Set():P.rt,ok=f=>!(P.scan&&P.scan.f===f);for(let i=eb.length-1;i>=0;i--){const b=eb[i],d=dist(b.x,b.y,P.x,P.y);if(d>27+b.r)continue;n++;const j=d<14;if(j)just++;
   /* 行き先：弱っていない敵を優先し、いなければボス本体 */
-  const f=nearest(b.x,b.y,f=>!f.core&&!f.weak&&f.x>P.x-6)||nearest(b.x,b.y,f=>f.core)||nearest(b.x,b.y);
-  const a=f?Math.atan2(f.y-b.y,f.x-b.x):Math.atan2(-b.vy,-b.vx);pb.push({x:b.x,y:b.y,vx:Math.cos(a)*(j?4.4:3.4),vy:Math.sin(a)*(j?4.4:3.4),d:(b.k==='big'?5:b.hz?4:3)*(j?1.6:1),k:'rev',t:0,to:f,j,seen:null});eb.splice(i,1);spark(b.x,b.y,3)}
+  const f=nearest(b.x,b.y,f=>!f.core&&!f.weak&&!used.has(f)&&f.x>P.x-6)||nearest(b.x,b.y,f=>f.core)||nearest(b.x,b.y,f=>!f.weak&&f.x>P.x-6)||nearest(b.x,b.y,f=>ok(f)&&!used.has(f));if(f)used.add(f);
+  const a=f?Math.atan2(f.y-b.y,f.x-b.x):0;pb.push({x:b.x,y:b.y,vx:Math.cos(a)*(j?4.4:3.4),vy:Math.sin(a)*(j?4.4:3.4),d:(b.k==='big'?5:b.hz?4:3)*(j?1.6:1),k:'rev',t:0,to:f,j,seen:null});eb.splice(i,1);spark(b.x,b.y,3)}
  for(const o of obs)if(o.rk&&!o.gone&&dist(o.x,o.y,P.x,P.y)<30+o.r){n++;if(dist(o.x,o.y,P.x,P.y)<17+o.r)just++;o.gone=1;const f=nearest(o.x,o.y,f=>!f.core&&f.x>P.x)||nearest(o.x,o.y,f=>f.core),a=f?Math.atan2(f.y-o.y,f.x-o.x):0;pb.push({x:o.x,y:o.y,vx:Math.cos(a)*3.6,vy:Math.sin(a)*3.6,d:9,k:'throw',t:0,to:f,lk:o.z===undefined?'mine':'rock'+o.z})}
  if(n){G.revs+=n;up();gain(10*n);G.tutR=1;P.got+=n;if(just&&!P.jd){P.jd=1;P.cd=14;G.stop=5;Snd.fx('just');pop(P.x+6,P.y-14,'JUST!');gain(50*just);G.white=3;add({k:'ring',x:P.x,y:P.y,t:0,l:16,r:44})}else if(!P.jd){P.cd=Math.min(P.cd,48);G.stop=Math.max(G.stop,1);Snd.fx('rev')}}}
 function linkUp(f){P.link={k:f.link,x:f.x,y:f.y,t:540,cd:20,n:f.link==='hermit'?4:0};f.gone=1;if(f.taken)f.taken();G.cap++;G.tutH=1;up();gain(500);Snd.fx('hack');G.stop=4;add({k:'ring',x:f.x,y:f.y,t:0,l:18,r:30});say('のっとり！ '+LINKS[f.link].n,80);drop(f,3);if(B&&B.i===4)B.cnt.hack+=6;P.bw=1}
@@ -92,10 +93,10 @@ function bullets(){
   if(b.to&&(b.k==='rev'||b.k==='homing'||b.k==='throw')){const v=Math.min(5,Math.hypot(b.vx,b.vy)+(b.k==='throw'?.1:.02)),a=Math.atan2(b.to.y-b.y,b.to.x-b.x),c=Math.atan2(b.vy,b.vx),d=((a-c+PI*3)%TAU)-PI,n=c+clamp(d,-.16,.16);b.vx=Math.cos(n)*v;b.vy=Math.sin(n)*v}
   b.x+=b.vx;b.y+=b.vy;if(b.k==='rev'&&b.t%2===0)add({k:'puff',x:b.x,y:b.y,t:4,l:12,vx:0,vy:0});
   if(b.x>W+6||b.x<-10||b.y<-10||b.y>FH+8||b.t>240){pb.splice(i,1);continue}
-  let dead=false;if(obsHit(b)){pb.splice(i,1);continue}for(const f of foes){if(f.gone||f.off||f.x>W+2)continue;const br=b.k==='throw'?9:b.k==='shot'?2:3;if(Math.abs(f.x-b.x)<f.r+br&&Math.abs(f.y-b.y)<f.r+br&&dist(f.x,f.y,b.x,b.y)<f.r+br+1){if(b.seen&&b.seen.has(f))continue;f.hit(b.d,b.k==='pier'||b.k==='homing'?'opt':b.k,b.x,b.y);if(b.k==='pier'){(b.seen=b.seen||new Set()).add(f);continue}dead=true;break}}
+  let dead=false;if(obsHit(b)){pb.splice(i,1);continue}for(const f of foes){if(f.gone||f.off||f.x>W+2)continue;const br=b.k==='throw'?9:b.k==='shot'?2:3;if(Math.abs(f.x-b.x)<f.r+br&&Math.abs(f.y-b.y)<f.r+br&&dist(f.x,f.y,b.x,b.y)<f.r+br+1){if(b.seen&&b.seen.has(f))continue;if(P.scan&&P.scan.f===f)continue;/* 奪っている最中の敵には自分の弾を当てない */if(b.k==='rev'&&f.wg>0){spark(b.x,b.y,3);Snd.fx('hit');gain(20);dead=true;break}f.hit(b.d,b.k==='pier'||b.k==='homing'?'opt':b.k,b.x,b.y);if(b.k==='pier'){(b.seen=b.seen||new Set()).add(f);continue}dead=true;break}}
   if(dead){if(b.k==='throw'){boom(b.x,b.y);boom(b.x+8,b.y-6);boom(b.x-6,b.y+7);Snd.fx('boom');G.shake=12;G.stop=3;for(let q=eb.length-1;q>=0;q--)if(dist(eb[q].x,eb[q].y,b.x,b.y)<44){puff(eb[q].x,eb[q].y);eb.splice(q,1);gain(20)}foes.forEach(f=>{if(!f.core&&!f.gone&&dist(f.x,f.y,b.x,b.y)<28)f.hit(4,'throw',f.x,f.y)})}pb.splice(i,1)}}
 }
-function foesUpdate(){for(const f of foes.slice()){if(f.gone)continue;if(f.fl)f.fl--;if(f.weak>0){f.weak--;if(!f.weak){f.hp=Math.min(f.max,f.hp+1.5);f.tel=16}}
+function foesUpdate(){for(const f of foes.slice()){if(f.gone)continue;if(f.fl)f.fl--;if(f.wg>0)f.wg--;if(f.weak>0){f.weak--;if(!f.weak){f.hp=Math.min(f.max,f.hp+1.5);f.tel=16}}
   if(f.upd)f.upd();else{if(f.tel)f.tel--;if(!f.weak){f.age++;if(!f.pup||f.t==='origami'||f.t==='hermit')E[f.t].upd(f);else{const x=f.x,y=f.y;E[f.t].upd(f);f.x=x;f.y=y}if(f.pup&&f.t==='hermit'&&!f.dash)f.x+=.4}else if(!f.pup){f.x-=.12;f.y+=Math.sin(G.time*.1)*.15}
    if(f.x<-24||(f.x>W+40&&f.age>60&&!f.lap))f.gone=1}
   if(ter.on&&!f.core&&f.t!=='arm'&&f.t!=='seg'&&!f.pup){const[a,c]=terAt(f.x);f.y=clamp(f.y,Math.min(a+f.r+1,(a+c)/2),Math.max(c-f.r-1,(a+c)/2))}
