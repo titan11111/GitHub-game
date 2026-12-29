@@ -149,3 +149,29 @@ body:has(#qz:not([hidden])) .quit{visibility:hidden}
 @media(orientation:portrait){#vs .a{clip-path:polygon(0 0,100% 0,100% 43%,0 57%)}#vs .b{clip-path:polygon(0 57%,100% 43%,100% 100%,0 100%)}#vs .a img{left:50%;top:27%;height:86vw;margin-left:-43vw}#vs .b img{right:50%;top:75%;height:86vw;margin-right:-43vw}#vs .a p{bottom:auto;top:calc(5% + var(--st))}#vs .b p{top:auto;bottom:calc(5% + var(--sb))}}
 @keyframes vsa{0%{translate:-60% 0}}@keyframes vsb{0%{translate:60% 0}}@keyframes vsv{0%{scale:4;opacity:0}}
 #vs img{-webkit-mask-image:linear-gradient(#000 70%,#0000 97%);mask-image:linear-gradient(#000 70%,#0000 97%)}
+
+/* ご来光のあとの学習成果（dash.js） */
+.card.dash{width:min(720px,100%);text-align:center}
+.dash .sum{margin:6px 0 2px;font-weight:800;font-size:16px}
+.dash .sum em{font:900 clamp(48px,11vh,84px)/1.05 var(--fh);font-style:normal;color:var(--gold);margin:0 4px}
+.dash .sum u{text-decoration:none;font-size:20px;color:#c9d1e3}
+.dash .chart{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(4px,1.6vw,14px);margin:4px 0 8px;max-width:calc(var(--n)*110px);margin-inline:auto}
+.dash .col{display:flex;flex-direction:column;min-width:0}
+.dash .plot{height:clamp(150px,34vh,300px);display:flex;align-items:flex-end;padding-top:34px;border-bottom:2px solid #ffffff55}
+.dash .pole{position:relative;width:100%;height:var(--h)}
+.dash .pole i{position:absolute;inset:0;background:var(--k);border-radius:6px 6px 0 0;transform-origin:50% 100%;animation:dash-rise .9s var(--d) both;box-shadow:0 0 18px color-mix(in srgb,var(--k) 60%,#0000)}
+.dash .pole i.zero{box-shadow:none}
+.dash .pole b{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font:900 clamp(20px,5.5vw,32px)/1 var(--fh);color:#fff;animation:dash-in .3s var(--d) both}
+.dash .col span{margin-top:6px;font-weight:800;font-size:clamp(11px,3vw,15px);line-height:1.25;min-height:2.5em}
+.dash .col small{color:#aab2c4;font-size:11px}
+.dash .praise{margin:6px 0;font-weight:700}
+.dash .tiles{display:flex;gap:8px;margin:8px 0}
+.dash .tiles div{flex:1;background:#ffffff12;padding:6px 4px;min-width:0}
+.dash .tiles small{display:block;color:#aab2c4;font-size:11px}
+.dash .tiles b{font-size:clamp(15px,4vw,20px)}
+.dash.don{animation:dash-don .22s}
+@keyframes dash-rise{0%{transform:scaleY(0)}45%{transform:scaleY(1.18)}65%{transform:scaleY(.9)}82%{transform:scaleY(1.05)}100%{transform:scaleY(1)}}
+@keyframes dash-in{from{opacity:0}to{opacity:1}}
+@keyframes dash-don{25%{translate:0 5px}55%{translate:0 -3px}80%{translate:0 2px}}
+@media (prefers-reduced-motion:reduce){.dash .pole i,.dash .pole b,.dash.don{animation:none}}
+@media (max-height:520px){ .dash h2{font-size:20px!important} .dash .sum{margin:0} .dash .sum em{font-size:36px} .dash .plot{height:clamp(84px,30vh,160px);min-height:0;padding-top:28px} .dash .col small{display:none} .dash .col span{min-height:1.3em} .dash .praise,.dash .tiles{display:none} }

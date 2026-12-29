@@ -1,0 +1,11 @@
+// ご来光のあとに見せる「今回の学習成果」。教科ごとの棒が、下からびよーんと伸びる
+// data: [{n:教科名, k:色, ok:1回目に正解した数, all:挑戦した数}]
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export const START=.45, STEP=.32, RISE=.9; // 1本目が出るまで／次の棒までの間／伸びきるまで（秒）
+export function dashHTML(data,tiles){ const max=Math.max(1,...data.map(d=>d.ok)), ok=data.reduce((a,d)=>a+d.ok,0), all=data.reduce((a,d)=>a+d.all,0), best=data.reduce((a,d)=>d.ok>(a?.ok??0)?d:a,null);
+  const bars=data.map((d,i)=>`<div class="col" style="--k:${d.k};--h:${(d.ok/max*100).toFixed(1)}%;--d:${(START+i*STEP).toFixed(2)}s"><div class="plot"><div class="pole"><b data-to="${d.ok}">0</b><i class="${d.ok?'':'zero'}"></i></div></div><span>${esc(d.n)}</span><small>${d.all}問中</small></div>`).join('');
+  return `<div class="card dash" style="--k:#ffc25a"><h2 class="chrome">今回の学習成果</h2>${all?`<p class="sum">1回目で正解　<em data-to="${ok}">0</em><u>／${all}問</u></p><div class="chart" style="--n:${data.length}">${bars}</div><p class="praise">${best?`いちばん取れたのは <b style="color:${best.k}">${esc(best.n)}</b>（${best.ok}問）！`:'挑戦したことが、次の一歩になる！'}</p>`:'<p class="sum">今回の記録はありません</p>'}<div class="tiles">${tiles.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div><div class="act"><button class="hot" data-v="g" data-back>つぎへ</button></div></div>` }
+// 数字を0から数え上げ、棒が出るたびに「ドン」と鳴らして画面をゆらす
+export function animate(card,sfx){ const still=matchMedia('(prefers-reduced-motion: reduce)').matches, count=(el,delay)=>{ const to=+el.dataset.to; if(still){ el.textContent=to; return } setTimeout(()=>{ const t0=performance.now(), f=()=>{ const k=Math.min(1,(performance.now()-t0)/(RISE*700)); el.textContent=Math.round(to*(1-(1-k)**3)); if(k<1&&el.isConnected)requestAnimationFrame(f) }; f() },delay*1000) };
+  const cols=[...card.querySelectorAll('.col')]; cols.forEach((c,i)=>{ count(c.querySelector('b'),START+i*STEP); if(!still)setTimeout(()=>{ if(!card.isConnected)return; sfx('thud'); card.classList.remove('don'); void card.offsetWidth; card.classList.add('don') },(START+i*STEP+RISE*.35)*1000) });
+  const em=card.querySelector('.sum em'); if(em){ count(em,START+cols.length*STEP); if(!still)setTimeout(()=>card.isConnected&&sfx('unlock'),(START+cols.length*STEP+.5)*1000) } }

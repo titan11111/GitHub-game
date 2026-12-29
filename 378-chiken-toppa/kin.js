@@ -58,6 +58,13 @@ const M={
   fRp:[[.19,.75],[.31,.75]], fRy:[[.18,-.15],[.31,-.15]], fL:[[.19,[.14,.07,.28]],[.33,[.14,.07,.28]]],
   aR:[[.10,[-.22,.90,.04]],[.217,[0,.98,.72],'i'],[.29,[0,.98,.70]],[.40,[-.10,1.05,.30]]], pR:[[.217,[-1,-.2,0]],[.3,[-1,-.2,0]]], rR:[[.217,1.1],[.3,1.1],[.42,0]], shR:[[.217,.3],[.3,.3]],
   aL:[[.2,[.14,1.10,.24]],[.33,[.14,1.10,.24]]], hdp:[[.21,.1]] }},
+ // 足払い：前の足を軸にして腰を深く落とし、後ろ足を伸ばしたまま床すれすれに弧を描いて刈る。上体と腕は逆へ残して釣り合いを取る
+ lowkick:{d:.55,hit:.25,k:{
+  hips:[[.11,[.02,.50,-.04],'o'],[.20,[.07,.43,.02],'i'],[.34,[.07,.43,.04]],[.42,[.05,.50,.02]]],
+  fL:[[.11,[.14,.07,.14]],[.42,[.14,.07,.14]]], fLy:[[.11,-.35],[.25,.55,'i'],[.36,.75],[.42,.6]], fLp:[[.42,0]], kL:[[.11,[.25,0,1]],[.25,[.7,0,.7]],[.42,[.5,0,.8]]],
+  fR:[[.11,[-.62,.12,-.12],'o'],[.19,[-.50,.08,.42],'i'],[.25,[-.06,.08,.82]],[.33,[.42,.08,.58],'o'],[.40,[.30,.12,.28]]], fRp:[[.11,.2],[.25,.35],[.40,.2]], fRy:[[.11,-1.2],[.25,.1,'i'],[.33,.9],[.42,0]], kR:[[.11,[-.3,1,.3]],[.25,[0,1,.2]],[.40,[.2,1,.5]]],
+  hy:[[.11,-.85,'o'],[.25,.35,'i'],[.34,.85,'o'],[.42,.6]], cy:[[.11,-1.15,'o'],[.25,-.05,'i'],[.34,.45],[.42,.3]], hp:[[.11,.20],[.40,.20]], cp:[[.11,.42],[.25,.50],[.40,.46]], cr:[[.25,.16],[.40,.10]],
+  aL:[[.11,[.20,.92,.36]],[.25,[.34,.78,.24]],[.40,[.28,.84,.26]]], aR:[[.11,[-.30,.86,.24]],[.25,[-.50,.82,-.14],'i'],[.34,[-.46,.86,-.20]],[.42,[-.34,.92,.02]]], hdp:[[.25,.04],[.40,.04]] }},
  // 構えの呼吸と体重移動（くり返し）
  // 必殺・カバン大車輪（8コマ）：両手でためる → 回り始め → 加速 → 頭上へ振り上げ → 最高速 → 両手で突き当てる → 振り抜き → 決めポーズ（時間は moves.js の f/60）
  whirl:{d:1.667,hit:.2,k:{
@@ -116,7 +123,7 @@ const M={
 
 // ===== 人物ごとの持ち味 =====
 // w＝足幅の倍率 hd＝腰の高さ lean＝前かがみ tw＝体のひねり idle＝構えの手と向き。only＝使う技（武器持ちは蹴りだけ。腕は武器の振りを活かす）
-const KICKONLY=['kick','highkick','sidekick'];
+const KICKONLY=['kick','highkick','sidekick','lowkick'];
 // ===== 剣の技（腰と脚の動き。腕と刃の向きは weapon.js が決める） =====
 export const SWORD={
  // 大上段三日月：沈んで溜め、跳び上がって頭の後ろまで振りかぶり、深く踏み込んで叩き割る
@@ -141,7 +148,7 @@ export const CAST={
  Gakusei:{lean:.03, sit:-.10, idle:{aL:[.09,1.24,.36],aR:[-.10,1.18,.22],cp:.26}},                              // ボクサー風の高いガード
  Karate:{w:1.25,hd:-.045,sit:-.06,tw:.85,lean:-.07, idle:{aL:[.06,1.12,.50],aR:[-.23,.98,.00],cp:.02,hy:-.70,cy:-.80}}, // 引き手を腰に
  Shorin:{w:1.1,hd:-.07,sit:-.06, idle:{aL:[.05,1.36,.40],aR:[.00,1.06,.28],cp:.06,cy:-.50}},                   // 前後に開いた拳法の手
- Maniac:{w:1.3,hd:-.05,sit:-.09,lean:.09, idle:{aL:[.38,1.12,.30],aR:[-.40,1.12,.26],cp:.28,hy:-.12,cy:-.18}},  // 両手を広げてつかみに来る
+ Maniac:{armfix:1,w:1.3,hd:-.05,sit:-.09,lean:.09, idle:{aL:[.38,1.12,.30],aR:[-.40,1.12,.26],cp:.28,hy:-.12,cy:-.18}},  // 両手を広げてつかみに来る
  Himitsu:{w:.8,lean:-.10, idle:{aL:[.04,1.22,.46],aR:[-.08,.98,-.20],cp:-.02,hy:-.78,cy:-.92}},        // 片手を背にまわす
  Kaii:{hd:-.03,lean:.14, idle:{aL:[.20,.96,.38],aR:[-.24,.90,.34],cp:.40,hdp:-.10,hy:-.20,cy:-.28}},   // 手をだらりと前へ
  Knight:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Shinobi:{only:[...KICKONLY,'heavy','upper','low'],sword:1}, Oni:{only:['f_idle',...KICKONLY],w:1.55,sit:-.09,hd:-.03,idle:{cp:.14,hy:-.12,cy:-.18,fLy:.42,fRy:-.55}}, Sennin:{only:KICKONLY}, Suiken:{only:KICKONLY}
@@ -171,7 +178,11 @@ export function buildKin(root,fingers,st={}){
   const hipY=R.Hips.p.y, sc=hipY/.85, P=n=>B[n].getWorldPosition(new THREE.Vector3());
   const setW=(n,q)=>{ const b=B[n]; if(!b)return; b.parent.updateWorldMatrix(true,false); b.quaternion.copy(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); b.updateMatrixWorld(true) };
   // 2本の骨の逆運動学：手首・足首の行き先と、ひじ・ひざを向ける方向
-  const limb=(a,b,c,target,pole,restPole,arm)=>{ const s=P(a); if(arm){ pole=elbowPole(target.clone().sub(s),pole,arm[0],arm[1]); const last=EP[a]; if(last){ const g=last.angleTo(pole); if(g>.75)pole=last.clone().lerp(pole,.75/g).normalize() } EP[a]=pole.clone() } const l1=R[b].p.distanceTo(R[a].p),l2=R[c].p.distanceTo(R[b].p), d=target.clone().sub(s), L=Math.max(Math.abs(l1-l2)+.02,Math.min(d.length(),(l1+l2)*.996)); d.normalize();
+  // st.armfix：体を大きくひねっても、手が胸より後ろや肩の近くに潜りこまないようにする（ひじが逆に曲がって見える原因）
+  const front=(s,target,pole,chest,k,reach,strike)=>{ const inv=chest.clone().invert(), v=target.clone().sub(s).applyQuaternion(inv); if(strike)v.y=Math.min(v.y,-.04*reach); const high=v.y>.3*reach;
+    if(!high)v.z=Math.max(v.z,(strike?.05:.22)*reach); v.x=k*Math.max(k*v.x,-.42*reach); const min=(strike?.32:.52)*reach; if(v.length()<min){ v.z+=min-v.length(); v.setLength(Math.max(v.length(),min)) }
+    const p=pole.clone().applyQuaternion(inv); if(!strike){ p.set(k*.55,high?-.55:-1,high?0:-.3) } else p.y=Math.min(p.y,0); return [v.applyQuaternion(chest).add(s),p.normalize().applyQuaternion(chest)] };
+  const limb=(a,b,c,target,pole,restPole,arm)=>{ const s=P(a); if(arm){ if(st.armfix){ const k=arm[1]; if(target.y<R[a].p.y){ target=target.clone(); target.y-=Math.max(0,R[a].p.y-(hipY-.775*sc)-s.y) } [target,pole]=front(s,target,pole,arm[0],k,R[b].p.distanceTo(R[a].p)+R[c].p.distanceTo(R[b].p),arm[2]) } if(!(st.armfix&&arm[2]))pole=elbowPole(target.clone().sub(s),pole,arm[0],arm[1]); const last=EP[a]; if(last){ const g=last.angleTo(pole); if(g>.75)pole=last.clone().lerp(pole,.75/g).normalize() } EP[a]=pole.clone() } const l1=R[b].p.distanceTo(R[a].p),l2=R[c].p.distanceTo(R[b].p), d=target.clone().sub(s), L=Math.max(Math.abs(l1-l2)+.02,Math.min(d.length(),(l1+l2)*.996)); d.normalize();
     const ca=THREE.MathUtils.clamp((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1), pp=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(), mid=s.clone().addScaledVector(d,l1*ca).addScaledVector(pp,l1*Math.sqrt(1-ca*ca)), end=s.clone().addScaledVector(d,L);
     setW(a,align(R[b].p.clone().sub(R[a].p),restPole,mid.clone().sub(s),pp).multiply(R[a].q)); setW(b,align(R[c].p.clone().sub(R[b].p),restPole,end.clone().sub(mid),pp).multiply(R[b].q)) };
   let EP={};
@@ -188,7 +199,7 @@ export function buildKin(root,fingers,st={}){
     const hd=eul(g('head'),g('hdp'),g('cr')*.25); setW('Neck',cq.clone().slerp(hd,.6).multiply(R.Neck.q)); setW('Head',hd.multiply(R.Head.q));
     for(const [S,k] of [['Left',1],['Right',-1]]){ const s=S[0], sh=g('sh'+s);
       setW(S+'Shoulder',cq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(Y,k*sh)).multiply(R[S+'Shoulder'].q));
-      const a=V(g('a'+s)).multiplyScalar(sc); limb(S+'Arm',S+'ForeArm',S+'Hand',a,V(g('p'+s)),new THREE.Vector3(0,0,-1),[cq,k]);
+      const a=V(g('a'+s)).multiplyScalar(sc); limb(S+'Arm',S+'ForeArm',S+'Hand',a,V(g('p'+s)),new THREE.Vector3(0,0,-1),[cq,k,m===M.elbow&&k<0]);
       // 手首は前腕にそろえ、打つときだけ手の甲を上に回す
       const F=B[S+'ForeArm'], fq=F.getWorldQuaternion(new THREE.Quaternion()), ax=P(S+'Hand').sub(P(S+'ForeArm')).normalize(); setW(S+'Hand',new THREE.Quaternion().setFromAxisAngle(ax,g('r'+s)).multiply(fq).multiply(R[S+'Hand'].lq));
       const f=V(g('f'+s)).multiplyScalar(sc), yaw=g('f'+s+'y'), pit=g('f'+s+'p'), fwd=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
