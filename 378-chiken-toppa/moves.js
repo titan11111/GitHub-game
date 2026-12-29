@@ -1,5 +1,8 @@
 // 必殺技。問題の言葉は使わない。山・月・鋼・日の出をもとにした、このゲームだけの技
 import * as THREE from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {P} from './world.js'; import {sfx} from './audio.js'; import {burst,wear} from './elem.js'; import {gourd,biao} from './weapon.js'; import {Mat,shiny} from './gfx.js'; import {maniacStep} from './maniac.js';
+import {dosojin} from './dosojin.js';
+import {WP} from './weapon.js';
+let CLUB,DOSO; const UP=new THREE.Vector3(0,1,0);
 const C={rock:['#fff6d8','#ffb648','#ff5a1c','#5a1a08'],moon:['#ffffff','#c4e6ff','#6a8cff','#1a1f6a'],steel:['#ffffff','#ffc4f0','#ff2fa8','#3a0a3a'],sun:['#ffffff','#ffe9a0','#ffae2a','#b03a08'],ice:['#f0fbff','#9ad8ff','#3a8cff','#0a2a6a'],iron:['#ffffff','#d8e0f0','#8a9ac8','#20284a'],sake:['#fffbe0','#e8ff9a','#7ad03a','#2a4a0c'],mist:['#ffffff','#c8f4ff','#6fd0ec','#1a4a6a'],shade:['#ffffff','#e0c4ff','#8a3ae8','#1a0638'],wind:['#ffffff','#c4ffe0','#3fd08a','#0c4a34'],oni:['#ffffff','#ff9ab0','#ff1f3a','#4a0010'],pink:['#ffffff','#ffd0ee','#ff5ab4','#6a0a4a'],bolt:['#ffffff','#fff2a0','#9a7aff','#1c1070'],lava:['#fffbe0','#ffc84a','#ff3a0c','#5a0a00'],earth:['#fff6e0','#e8c088','#b8762c','#4a2a0c'],rain:['#ffffff','#fff6a0','#ff8a3c','#8a2a6a']};
 // cd＝もう一度使えるまでのコマ数（毎秒60）。攻撃を当てると早まる
 export const SP={
@@ -9,7 +12,7 @@ export const SP={
  h_iwa:{n:'岩砕き',t:'パンチ必殺',kind:'quake',pal:C.earth,cd:270}, h_kaw:{n:'かかと瓦割り',t:'キック必殺',kind:'arc',tile:1,pal:C.earth,cd:330}, h_sos:{n:'素数百裂・岩石拳',b:'素数百裂拳',t:'パンチ超必殺',kind:'fists',prop:'stone',pal:C.rock,cd:960,sup:1}, h_nic:{n:'鉄心・日輪蹴り',b:'日輪蹴り',t:'キック超必殺',kind:'sun',w:'日輪',pal:C.sun,cd:1200,sup:1},
  h_tsu:{n:'銀閃・百突き',t:'剣の必殺',kind:'thrust',pal:C.bolt,cd:270,mul:.65}, h_tat:{n:'王家の突進',t:'よろい必殺',kind:'rush',pal:C.bolt,cd:330,mul:.85}, h_sen:{n:'千剣の審判',t:'剣の超必殺',kind:'fists',prop:'sword',pal:C.bolt,cd:960,sup:1}, h_rai:{n:'雷帝・天空騎士蹴り',b:'雷帝降臨',t:'キック超必殺',kind:'sun',w:'雷帝',pal:C.bolt,cd:1200,sup:1},
  h_iai:{n:'正宗・影走り',t:'刀の必殺',kind:'iai',pal:C.shade,cd:270}, h_tsk:{n:'月影落とし',t:'キック必殺',kind:'moon',pal:C.shade,cd:330}, h_shu:{n:'影手裏剣・千枚',b:'影手裏剣',t:'忍術超必殺',kind:'fists',prop:'shuri',pal:C.shade,cd:960,sup:1}, h_yor:{n:'闇夜・月蝕落とし',b:'月蝕落とし',t:'キック超必殺',kind:'sun',w:'月蝕',disc:'#1a0638',pal:C.shade,cd:1200,sup:1},
- h_tet:{n:'鉄山くだき',t:'金棒必殺',kind:'slam',pal:C.lava,cd:270,mul:.9}, h_tos:{n:'赤鬼ぶちかまし',t:'体当たり必殺',kind:'rush',pal:C.lava,cd:330,mul:.85}, h_yog:{n:'溶岩百裂・鬼の手',b:'溶岩百裂',t:'パンチ超必殺',kind:'fists',prop:'lava',pal:C.lava,cd:960,sup:1}, h_fun:{n:'火口落とし・大噴火',b:'大噴火落とし',t:'キック超必殺',kind:'sun',w:'大噴火',pal:C.lava,cd:1200,sup:1},
+ h_tet:{n:'鉄山くだき',t:'金棒必殺',kind:'slam',pal:C.lava,cd:270,mul:.9}, h_tos:{n:'鬼の大ぶん回し',b:'大ぶん回し',t:'金棒必殺',kind:'bunbun',pal:C.lava,cd:420,mul:.9}, h_yog:{n:'溶岩百裂・鬼の手',b:'溶岩百裂',t:'パンチ超必殺',kind:'fists',prop:'lava',pal:C.lava,cd:960,sup:1}, h_fun:{n:'双体道祖神・大落石',b:'道祖神ドスン',t:'召喚超必殺',kind:'dosojin',pal:C.rock,cd:1200,sup:1},
  h_ryu:{n:'霧龍・昇り杖',t:'杖の必殺',kind:'dragon',pal:C.mist,cd:270}, h_kum:{n:'雲乗り落とし',t:'仙術必殺',kind:'arc',pal:C.mist,cd:330}, h_tsz:{n:'千本杖・出席とるぞい',b:'千本杖',t:'杖の超必殺',kind:'fists',prop:'staff',pal:C.mist,cd:960,sup:1}, h_tur:{n:'白鶴・夜明けの舞',b:'白鶴の舞',t:'仙術超必殺',kind:'sun',w:'白鶴',disc:'#e8fbff',pal:C.mist,cd:1200,sup:1},
  h_hyo:{n:'ひょうたん弾',t:'ひょうたん必殺',kind:'projectile',pal:C.sake,cd:270,mul:1.15}, h_chi:{n:'千鳥落とし',t:'酔いどれ必殺',kind:'arc',pal:C.sake,cd:330}, h_sho:{n:'しょうが湯・乱れ撃ち',b:'しょうが湯乱射',t:'ひょうたん超必殺',kind:'fists',prop:'gourd',pal:C.sake,cd:960,sup:1}, h_niz:{n:'虹の湯けむり・大開脚',b:'虹の湯けむり',t:'酔いどれ超必殺',kind:'sun',w:'虹の湯',pal:C.rain,cd:1200,sup:1},
  // ラスボス専用（中身は maniac.js）
@@ -19,7 +22,7 @@ export const SP={
 export const HSET={Gakusei:['quake','moon','fists','sun'],Joshi:['h_kab','h_tsm','h_kyo','h_ich'],Karate:['h_iwa','h_kaw','h_sos','h_nic'],Knight:['h_tsu','h_tat','h_sen','h_rai'],Shinobi:['h_iai','h_tsk','h_shu','h_yor'],Oni:['h_tet','h_tos','h_yog','h_fun'],Sennin:['h_ryu','h_kum','h_tsz','h_tur'],Suiken:['h_hyo','h_chi','h_sho','h_niz']};
 // 初めて技を出した時に止まらないよう、使う材質を先に準備する
 export const warmProps=()=>[rock(),crescent(C.moon),fist(C.steel),...Object.values(PROP).map(f=>f())];
-export const START={mn_punch:'f_idle',mn_kick:'f_idle',mn_mizu:'win',mn_ryu:'crouch',mn_bun:'taunt',mn_slam:'crouch',quake:'heavy',moon:'jump',fists:'win',sun:'win',projectile:'heavy',arc:'axe',rush:'dash',thrust:'dash',whirl:'heavy',dragon:'heavy',slam:'jump',iai:'crouch'};
+export const START={mn_punch:'f_idle',mn_kick:'f_idle',mn_mizu:'win',mn_ryu:'crouch',mn_bun:'taunt',mn_slam:'crouch',quake:'heavy',moon:'jump',fists:'win',sun:'win',projectile:'heavy',arc:'axe',rush:'dash',thrust:'dash',whirl:'heavy',dragon:'heavy',slam:'jump',iai:'crouch',bunbun:'heavy',dosojin:'win'};
 const keep=o=>{ o.traverse(n=>n.userData.keep=true); return o };
 // ---- 形
 let FG; const fistGeo=()=>{ if(FG)return FG; const box=(w,h,d,x,y,z,rz=0)=>{ const g=new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.28); g.rotateZ(rz); g.translate(x,y,z); return g.index?g.toNonIndexed():g }, A=[box(.52,.6,.64,0,0,0)]; for(let i=0;i<4;i++){ const z=-.245+i*.163; A.push(box(.4,.3,.155,.33,.13,z,-.06),box(.3,.27,.15,.37,-.14,z,.05)) } A.push(box(.44,.17,.2,.3,-.33,.2,.12)); const w=new THREE.CylinderGeometry(.24,.29,.5,14).toNonIndexed(); w.rotateZ(Math.PI/2); w.translate(-.45,0,0); A.push(w);
@@ -61,6 +64,31 @@ export function step(F,q){ const s=q.sp,e=s.foe,V=F.vfx,f=q.f,pal=s.pal,D=q.dir,
   if(s.kind.startsWith('mn_'))return maniacStep(F,q);
   K[s.kind]({F,q,s,e,V,f,pal,D,hit,mine}) }
 const K={
+ // 重い金棒を体ごと振り回す：引きずって溜め → だんだん速く3回転 → 地面へ叩きつけて息をつく
+ bunbun({F,q,s,e,V,f,pal,D,hit}){ const a=q.a, wp=a.wp;
+   if(f===1){ a.play(a.has('whirl')?'whirl':'heavy',{loop:false,force:true,fade:.1,speed:.35}); CLUB??=keep(WP.Oni.make()); s.c=CLUB.clone(); s.c.scale.setScalar(1.35); V.add(s.c,3.2,m=>{ if(q.sp!==s)m.visible=false }); wp?.show(false); s.a=0; sfx('iron') }
+   let off=Math.PI*.5, droop=-.22;
+   if(f<30){ off=Math.PI*(.95-.1*(f/30)); droop=-.62; q.spin=.5*Math.sin(f/30*Math.PI/2)*D; if(f%5===0){ V.dust(q.pos(.05),4); sfx('rock') } }
+   else if(f<112){ const u=(f-30)/82, ang=6*Math.PI*Math.pow(u,1.55); q.spin=.5*D*(1-u)-ang*D; droop=-.55+Math.min(.5,u*1.2); q.vx=Math.abs(e.x-q.x)>1.1?D*(.012+u*.035):0;
+     const rev=Math.floor((ang+Math.PI*.5)/(2*Math.PI)); if(rev>s.a){ s.a=rev; sfx('gust'); F.shake=Math.max(F.shake,.07+rev*.03); V.dust(q.pos(.05),8); if(Math.abs(e.x-q.x)<1.75&&e.y<1.3&&e.st!=='down'&&hit({d:30+rev*8,z:1.2,st:34,push:.09,hs:6+rev*2,chip:.25}))sfx('iron') } }
+   else if(f<128){ q.spin=0; q.vx=0; off=0; const u=(f-112)/16; droop=u<.55?.5+u*1.6:1.38-(u-.55)*5; if(f===113)a.play('axe',{loop:false,force:true,fade:.08,speed:.9}) }
+   else { off=0; droop=-.75; q.spin=0 }
+   if(s.c){ a.o.updateMatrixWorld(true); const h=a.bone('RightHand').getWorldPosition(new THREE.Vector3()), fw=P(q.x+D,0,0).sub(P(q.x,0,0)).normalize().applyAxisAngle(UP,q.spin+off), d=fw.multiplyScalar(Math.cos(droop)).setY(Math.sin(droop)); s.c.position.copy(h); s.c.quaternion.setFromUnitVectors(UP,d); if(f>30&&f<128&&f%2===0)V.trail(h.clone().addScaledVector(d,1.25),pal,1.3) }
+   if(f===127){ F.shake=Math.max(F.shake,.42); sfx('boom'); sfx('iron'); const x=q.x+D*1.15; V.impact(P(x,0,.15),pal,2.4); V.dust(P(x,0,.05),26); burst(V,q.el,P(x,0,.3),1.6); if(Math.abs(e.x-x)<1.1&&e.y<1.2)hit({d:80,z:1.3,up:.1,down:1,hs:18,chip:.25}) }
+   if(f>=170){ if(s.c)s.c.visible=false; F.idle(q) } },
+ // 双体道祖神を呼ぶ：相手の頭上に現れて、ぶるぶる震えて、ドスンと落ちる
+ dosojin({F,q,s,e,V,f,pal,D,hit}){
+   if(f===1){ DOSO??=dosojin(); s.o=DOSO.clone(); s.o.visible=false; { const n=P(e.x,1,0).sub(P(e.x,0,0)); s.o.rotation.y=Math.atan2(n.x,n.z) } s.x=e.x; V.add(s.o,3.6,m=>{ if(q.sp!==s&&!s.fell)m.visible=false }); q.a.play('win',{loop:false,force:true,fade:.1}); sfx('rock') }
+   if(f<30&&f%4===0){ V.dust(q.pos(.05),5); burst(V,'fire',q.pos(.1),.5) }
+   if(f===24){ s.o.visible=true; sfx('gong') }
+   if(f>=24&&f<64)s.x=e.x;
+   if(s.o){ let y=1.75, k=.9, sh=0; if(f<64)k=.9*Math.min(1,(f-24)/16); else if(f<80)sh=(f%4<2?.07:-.07); else if(f<92){ const u=(f-80)/12; y=1.75*(1-u*u) } else y=f<150?0:-(f-150)/26*2.2;
+     if(f>=24){ s.o.position.copy(P(s.x+sh,0,y)); s.o.scale.setScalar(Math.max(.01,k)*(e.x>q.x?1:1)) } }
+   if(f>=40&&f<80&&f%3===0)V.trail(P(s.x+(Math.random()-.5)*1.4,0,2.9+Math.random()),pal,1.2);
+   if(f===80)sfx('whoosh');
+   if(f===92){ s.fell=1; F.shake=Math.max(F.shake,.5); sfx('boom'); sfx('rock'); V.impact(P(s.x,0,.2),pal,2.8); V.dust(P(s.x,0,.05),40); for(const d of[-1,1])burst(V,'earth',P(s.x+d*.9,0,.2),1.6); if(Math.abs(e.x-s.x)<1.15&&e.y<2)hit({d:190,z:1.5,up:.12,down:1,hs:20,chip:.3}) }
+   if(f>=150&&f%5===0)V.dust(P(s.x,0,.05),6);
+   if(f>=150)F.idle(q) },
  // 拳を地面へ。岩の牙が相手へ向かって順に突き出す
  quake({F,q,s,e,V,f,pal,D,hit}){ if(f<13&&f%3===0)V.trail(q.pos(1.2,.35),pal,1.1); const i=(f-14)/3; if(i>=0&&i<8&&Number.isInteger(i)){ const x=q.x+D*(.75+i*.42), big=1+i*.07; s.at=x; if(!i){ sfx('boom'); F.shake=Math.max(F.shake,.12) } sfx('rock'); for(const l of[-.18,.2]){ const o=rock(),sc=big*(.75+Math.random()*.45)*(l>0?.8:1); o.position.copy(P(x+(Math.random()-.5)*.2,l,0)); const y=o.position.y; o.rotation.set((Math.random()-.5)*.3,Math.random()*6,-(.25+Math.random()*.2)*0+(Math.random()-.5)*.3); V.add(o,.85,(m,t)=>{ const k=t<.12?t/.12:t>.72?1-(t-.72)/.28:1; m.scale.set(sc,sc*Math.max(.01,k),sc); m.position.y=y-.1-(1-k)*.35 }) } V.dust(P(x,0,.1),3); burst(V,q.el,P(x,0,.45*big),.42) }
    if(f>=14&&f<=44&&!s.h&&s.at!==undefined&&Math.abs(e.x-s.at)<.42&&e.y<.75&&e.st!=='down'&&e.st!=='getup'&&e.inv<=0){ s.h=1; hit({d:128,z:1,up:.092,down:1,hs:12,chip:.2}) } if(f>=52)F.idle(q) },
