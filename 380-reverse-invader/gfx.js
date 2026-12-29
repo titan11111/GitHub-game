@@ -18,7 +18,7 @@ function line(x0,y0,x1,y1,c,step=1,ph=0){x0|=0;y0|=0;x1|=0;y1|=0;const dx=Math.a
 function ring(x,y,r,c,step=1,ph=0){const n=Math.max(8,r*6.3|0);for(let i=0;i<n;i++)if((i+ph)%step===0){const a=i/n*6.2832;px(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r),c)}}
 /* ---- 文字 ---- */
 const FONT={};{const a=[...FONT_SRC];for(let i=0;i<a.length;i+=17){const g=[];for(let k=0;k<8;k++)g.push(parseInt(a[i+1+k*2]+a[i+2+k*2],16));FONT[a[i]]=g}}
-FONT['0']=[0x60,0x90,0x90,0x90,0x90,0x90,0x60,0];/* 元の0は中の点で8に見えるため差し替え */
+FONT['0']=[0,0xe0,0xa0,0xa0,0xa0,0xe0,0,0];/* 元の0は中の点で8に見えるため差し替え */
 const half=c=>c.charCodeAt(0)<128;
 const tw=s=>{let w=0;for(const c of s)w+=half(c)?(c===' '?4:5):8;return w};
 function text(s,x,y,c=3,bg=-1){x|=0;y|=0;if(bg>=0)rect(x-1,y-1,tw(s)+1,9,bg);for(const ch of s){const g=FONT[ch];if(g)for(let j=0;j<8;j++)for(let i=0;i<8;i++)if(g[j]&(128>>i))px(x+i,y+j,c);x+=half(ch)?(ch===' '?4:5):8}}
