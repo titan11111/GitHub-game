@@ -69,7 +69,7 @@ W.vending=o=>{ o.position.set(2.5,0,-10.655); o.traverse(n=>{ if(!n.isMesh)retur
   W.doorL=box(.75,2.2,.07,mWood,-.375,1.1,Z1); W.doorR=box(.75,2.2,.07,mWood,.375,1.1,Z1); for(const d of[W.doorL,W.doorR]){ const k=box(.03,.5,.05,mMetal,d===W.doorL?.28:-.28,0,.06,d); k.castShadow=false } 
   sign('第一会議室',.6,.18,1.12,1.75,Z1+.08,0,{bg:'#20242a',fg:'#f3ecdc',fs:.17}); W.busy=sign('会議中',.7,.22,0,2.42,Z1+.09,0,{em:1,bg:'#d8261c',fg:'#fff',fs:.27});
   // ---- 会議室
-  const C=4.1; floor(-4,4,-34,Z1,0,M({color:'#3a2024',roughness:.82,map:rep(floorT,5,7)})); ceil(-4,4,-34,Z1,C); const mw=M({map:rep(wallT,3,1.5),color:'#a88c80',roughness:.85}); wall('x',-4,-1.6,Z1-.08,C,0,mw);wall('x',1.6,4,Z1-.08,C,0,mw);wall('x',-1.7,1.7,Z1-.08,1.4,2.7,mw); wall('z',Z1,-34,-4,C,0,mw);wall('z',Z1,-34,4,C,0,mw);wall('x',-4,4,-34,C,0,mw);
+  const C=4.1; floor(-4,4,-34,Z1,0,M({color:'#3a2024',roughness:.82,map:rep(floorT,5,7)})); ceil(-4,4,-34,Z1,C); const mw=M({map:rep(wallT,3,1.5),color:'#a88c80',roughness:.85}); wall('x',-4,-1.6,Z1-.08,C,0,mw);wall('x',1.6,4,Z1-.08,C,0,mw);wall('x',-1.6,1.6,Z1-.08,1.4,2.7,mw); wall('z',Z1,-34,-4,C,0,mw);wall('z',Z1,-34,4,C,0,mw);wall('x',-4,4,-34,C,0,mw);
   const table=box(1.9,.07,7,mWood,0,.74,-27.9); box(1.2,.7,6.2,mDark,0,.36,-27.9);
   sign('本日の議題\n前回の議題について',4.2,1.5,0,2.35,-33.9,0,{w:1024,fs:.075,head:1});
   // オフィスチェア。座る人の体を測って、座面の高さ(top)と背もたれの位置(back)を合わせる

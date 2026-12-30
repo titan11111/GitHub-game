@@ -61,8 +61,8 @@ W.vending=o=>{ o.position.set(2.5,0,-5.655); o.traverse(n=>{ if(!n.isMesh)return
   W.pile=new THREE.Group(); scene.add(W.pile); for(let i=0;i<7;i++)for(let k=0;k<2;k++){ const n=3+((i*5+k*3)%4)-(k?1:0); for(let j=0;j<n;j++){ const b=box(.44,.27,.33,mCarton,-1.42+i*.47+R(-.02,.02),.135+j*.272,-9.25-k*.42+R(-.03,.03),W.pile); b.rotation.y=R(-.07,.07) } }
   W.pile2=new THREE.Group(); W.pile2.visible=false; scene.add(W.pile2); for(let i=0;i<5;i++)for(let j=0;j<5;j++){ const b=box(.33,.27,.44,mCarton,1.42,.135+j*.272,-8.6-i*.5+R(-.03,.03),W.pile2); b.rotation.y=R(-.05,.05) }
   // ---- 総務フロア
-  const O=2.95; wall('x',-7,-1.25,Z1,O); wall('x',1.25,7,Z1,O); wall('x',-1.7,1.7,Z1,.75,2.2); floor(-7,7,-30,Z1); ceil(-7,7,-30,Z1,O); wall('z',Z1,-18.2,-7,O); wall('z',-19.6,-30,-7,O); wall('z',-18.2,-19.6,-7,.75,2.2); wall('z',Z1,-30,7,O);
-  wall('x',-7,7,-30,.75); wall('x',-7,7,-30,.3,2.65); for(let x=-7;x<=7;x+=1.75)box(.09,1.95,.14,mDark,x,1.7,-30); plane(14,1.9,mGlass,0,1.7,-30);
+  const O=2.95; wall('x',-7,-1.25,Z1,O); wall('x',1.25,7,Z1,O); wall('x',-1.25,1.25,Z1,.75,2.2); floor(-7,7,-30,Z1); ceil(-7,7,-30,Z1,O); wall('z',Z1,-18.2,-7,O); wall('z',-19.6,-30,-7,O); wall('z',-18.2,-19.6,-7,.75,2.2); wall('z',Z1,-30,7,O);
+  wall('x',-7,7,-30,.75); wall('x',-7,7,-30,.3,2.65); for(let x=-7;x<=7;x+=1.75)box(.09,1.9,.16,mDark,x,1.7,-30); plane(14,1.9,mGlass,0,1.7,-30);
   sign('書庫',.5,.18,-6.91,2.42,-18.9,Math.PI/2,{bg:'#20242a',fg:'#f3ecdc',fs:.3}); sign('みんなの目標\n「頼れる人に、頼ろう」',1.9,.8,6.91,1.95,-24.5,-Math.PI/2,{fs:.085,head:1});
   // 暦（毎日「残業」、1日だけ「定時」）
   W.calDraw=(g,w,h)=>{ g.fillStyle='#f6f1e2';g.fillRect(0,0,w,h); g.fillStyle='#c33a28';g.fillRect(0,0,w,h*.15); g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`900 ${h*.085}px ${FONT}`;g.fillText('10 月',w/2,h*.08); const cw=w/7,ch=h*.79/6; '日月火水木金土'.split('').forEach((d,i)=>{ g.fillStyle=i?'#3a342a':'#c33a28';g.font=`900 ${h*.032}px ${FONT}`;g.fillText(d,cw*(i+.5),h*.185) });
