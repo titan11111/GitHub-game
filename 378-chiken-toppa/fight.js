@@ -1,4 +1,5 @@
 // 横から見る1対1の格闘。1秒60コマの計算（rules）と、見た目・音をここで回す
+import {AirRead} from './habits.js?v=20270101ai4b';
 import * as THREE from 'three'; import {P,H} from './world.js'; import {PAL} from './vfx.js'; import {SP,START,step} from './moves.js'; import {sfx} from './audio.js'; import {EL,ELOF,burst,wear} from './elem.js'; import {RIGHT} from './weapon.js'; const BUF=Math.max(1,Math.min(40,+new URLSearchParams(globalThis.location?.search??'').get('buf')||6)); // 先行入力（?buf=N で比べられる）。覚えておく長さ（1/60秒単位）。?buf=で試せる
 // ヒットストップ：弱3・中5・強7・必殺9〜10コマ（60コマ/秒）。連打技の小刻み（3以下）はそのまま
 const stop=h=>h<=3?h:h<=5?3:h<=8?5:h<=11?7:h<=13?9:10;
@@ -38,7 +39,7 @@ class Fighter{ constructor(a,x,dir,hp){ Object.assign(this,{a,x,y:0,vx:0,vy:0,di
   get free(){ return this.st==='idle'||this.st==='move'||this.st==='crouch' } }
 const away0=(q,by)=>by.x<q.x?1:-1;
 export class Fight{
-  constructor({scene,vfx,cx,me,foe,def,skills,hp,max,boost=1,practice=false,ui}){ this.vfx=vfx; this.scene=scene; this.cx=cx; this.def=def; maniacLoad(this); this.ui=ui; this.practice=practice; this.A=new Fighter(me,cx-1.35,1,hp); this.A.max=max; this.B=new Fighter(foe,cx+1.35,-1,def.hp); this.A.skills=skills; this.A.va=vary(me,'A'); this.B.va=vary(foe,'B',this.A.va.si); this.A.S=STYLE[me.name]??{}; this.B.S={}; this.took={}; this.seen=[]; this.gHold=0; this.note=(t,q)=>{ this.ui.note?.(t,q===this.A) };  this.B.b={m:null}; this.brain=practice?null:BRAIN[foe.name]; this.btn={}; this.seal=null; this.fails=0; this.A.cd=practice?[0,0,0,0]:[0,0,360,480]; this.cine=null; this.B.mul=def.atk*boost; this.A.el=ELOF[me.name]; this.B.el=ELOF[foe.name]; this.hs=0; this.shake=0; this.orbs=[]; this.t=0; this.over=null; this.slow=1; this.acc=0; this.live=false; this.think=30; this.freeze=0; this.hits=0; this.zoom=0; this.log={hit:0,sp:0}; for(const q of[this.A,this.B]){ q.a.yaw=q.dir>0?Math.PI:0; q.a.play('f_idle',{fade:.2}); if(q.a.pack)q.a.pack.visible=false } this.place() }
+  constructor({scene,vfx,cx,me,foe,def,skills,hp,max,boost=1,practice=false,ui}){ this.vfx=vfx; this.scene=scene; this.cx=cx; this.def=def; maniacLoad(this); this.ui=ui; this.practice=practice; this.airRead=new AirRead(def.iq,practice); this.A=new Fighter(me,cx-1.35,1,hp); this.A.max=max; this.B=new Fighter(foe,cx+1.35,-1,def.hp); this.A.skills=skills; this.A.va=vary(me,'A'); this.B.va=vary(foe,'B',this.A.va.si); this.A.S=STYLE[me.name]??{}; this.B.S={}; this.took={}; this.seen=[]; this.gHold=0; this.note=(t,q)=>{ this.ui.note?.(t,q===this.A) };  this.B.b={m:null}; this.brain=practice?null:BRAIN[foe.name]; this.btn={}; this.seal=null; this.fails=0; this.A.cd=practice?[0,0,0,0]:[0,0,360,480]; this.cine=null; this.B.mul=def.atk*boost; this.A.el=ELOF[me.name]; this.B.el=ELOF[foe.name]; this.hs=0; this.shake=0; this.orbs=[]; this.t=0; this.over=null; this.slow=1; this.acc=0; this.live=false; this.think=30; this.freeze=0; this.hits=0; this.zoom=0; this.log={hit:0,sp:0}; for(const q of[this.A,this.B]){ q.a.yaw=q.dir>0?Math.PI:0; q.a.play('f_idle',{fade:.2}); if(q.a.pack)q.a.pack.visible=false } this.place() }
   place(){ for(const q of[this.A,this.B]){ const z=this.buzz; q.a.foe=(q===this.A?this.B:this.A).a.name; q.a.o.position.copy(P(q.x+(z&&z.q===q&&z.t>0?(z.t%4<2?1:-1)*z.a*z.t/z.n:0),0,q.y)); if(q.st!=='held'&&q.st!=='mnheld'&&q.st!=='down'&&q.st!=='getup'){ q.roll=0; if(q.tip)q.tip=0 } if(q.tip!=null){ q.a.o.rotation.x=q.tip; if(!q.tip)q.tip=null } if(q.roll)q.a.o.rotation.y=(q.dir>0?Math.PI:0)+Math.PI*q.roll; if(q.spin)q.a.o.rotation.y=(q.dir>0?Math.PI:0)+q.spin; if(this.def.sway&&q===this.B&&q.free)q.a.o.rotation.z=Math.sin(this.t*.045)*.11; else q.a.o.rotation.z*=.8 } }
   boxes(q){ const x=q.x,y=q.y,D=q.dir,m=q.mv,h=q.st==='down'?.4:q.st==='crouch'||m?.cr?1.05:1.72, f=q.f*(q.spd??1), on=q.st==='atk'?f>=m.on&&f<=m.off:q.st==='air'&&q.airAtk&&q.af>=4&&q.af<=18; const r=on?m.r+WR(q,m):0, z=m?.z??1; return {hurt:[x-BODY,x+BODY,y,y+h],push:[x-BODY,x+BODY,y,y+.5],hit:on?[x,x+D*r,y+z-.16,y+z+.16]:null} }
   room(q){ return q.dir>0?q.x-(this.cx-3.9):this.cx+3.9-q.x } // 後ろにあと何メートル下がれるか
@@ -61,8 +62,45 @@ export class Fight{
   // 必殺技（中身は moves.js）
   special(q,id,i){ const D=SP[id], mine=q===this.A; q.ln=D.n; q.k=id; if(mine){ if(q.cd[i]>0)return false; q.cd[i]=this.practice?40:D.cd; this.log.sp++; this.log[id]=(this.log[id]??0)+1 } const foe=mine?this.B:this.A, gold=mine&&q.skills[i]?.gold; q.sp={id,kind:D.kind,sup:D.sup,pal:D.pal,prop:D.prop,w:D.w,disc:D.disc,tile:D.tile,foe,mul:(D.mul??1)*(gold?1.2:1)}; q.st='cast'; q.f=0; q.mv=null; q.guard=false; q.inv=D.sup?{fists:125,sun:90}[D.kind]:0; this.ui.move(D.n,mine,q.a.name,id); sfx('charge');
     if(D.sup){ this.freeze=54; this.zoom=54; this.zq=q; this.ui.cut(D.b??D.n,D.pal[2]) } { const pc=SP[q.sp.id]?.pal?.[2]??'#ff4ae0'; if(D.sup&&q.a.has('crane')){ q.a.rim(pc,1.1); this.vfx.focus(q.pos(1.05),pc) } } q.a.play(D.sup&&q.a.has('crane')?'crane':START[D.kind],{loop:D.kind==='rush',fade:.06,force:true,speed:D.sup?1.4:D.kind==='rush'?1.3:.95}); return true }
-  ai(q,p){ const D=this.def,d=Math.abs(q.x-p.x); q.guard=false; if(this.waryN>0&&q.free){ this.waryN--; q.dir=p.x>q.x?1:-1; if(d<2.6&&this.room(q)>.35){ this.walk(q,-q.dir); return } } { const s=this.seen; if(p.st==='atk'&&p.f===1){ s.push(p.k); if(s.length>7)s.shift() } this.gHold=p.guard?this.gHold+1:Math.max(0,this.gHold-3) } const iq=D.iq??0, rd=iq>2&&p.st==='atk'&&this.seen.filter(k=>k===p.k).length>=5; if(this.practice){ if(this.tut&&q.free){ q.dir=p.x>q.x?1:-1; if(d>1.2){ this.walk(q,q.dir); return } if(--this.think<=0){ this.think=100; this.vfx.word('!',q.pos(2.15),PAL.boss,.8,.4); this.attack(q,'heavy',.55); return } } if(q.free&&q.st!=='idle')this.idle(q); return } if(this.brain){ const b=q.b, on=b.m||q.free||b.q; if(on&&(q.gt??0)<=0||b.m){ if(run(this,q,p,d))return } }
-    if(q.gt>0){ q.gt--; q.guard=true; if(q.free&&q.a.cur!=='guard')q.a.play('guard',{fade:.06}); if(q.gt===0&&q.free)this.idle(q); return } if(!q.free)return; if(D.model==='Maniac'&&!this.practice&&maniacAI(this,q,p,d))return;
+  // 通常の移動・しゃがみ・ガードを使用。被弾や固有技で中断、無敵や攻撃力補正なし。
+  respond(q,d){
+    if(!this.readAction){
+      const kind=this.airRead.ground(this.t,d,this.room(q));
+      if(!kind)return false;
+      this.readAction={kind,until:this.t+({duck:21,rhythm:17,retreat:14})[kind]};
+      q.want=0;
+      if(this.t>=(this.groundHintAt??0)){
+        this.note({duck:'上段を警戒！ 下段が狙い目',rhythm:'交互打ちを警戒！ 投げが狙い目',retreat:'連打を警戒！ 追い込もう'}[kind],q);
+        this.groundHintAt=this.t+210;
+      }
+    }
+    const {kind,until}=this.readAction;
+    if(this.t>=until || (kind==='retreat' && this.room(q)<.08)){
+      this.readAction=null; this.idle(q); return false;
+    }
+    if(kind==='retreat')this.walk(q,-q.dir);
+    else if(kind==='duck'){
+      q.st='crouch';
+      if(q.a.cur!=='crouch')q.a.play('crouch',{fade:.06});
+    }else{
+      q.guard=true;
+      if(q.a.cur!=='guard')q.a.play('guard',{fade:.06});
+    }
+    return true;
+  }
+  ai(q,p){ const D=this.def,d=Math.abs(q.x-p.x); q.guard=false; if(!q.free || this.waryN>0 || q.gt>0)this.readAction=null; if(this.waryN>0&&q.free){ this.waryN--; q.dir=p.x>q.x?1:-1; if(d<2.6&&this.room(q)>.35){ this.walk(q,-q.dir); return } } { const s=this.seen; if(p.st==='atk'&&p.f===1){ s.push(p.k); if(s.length>7)s.shift() } this.gHold=p.guard?this.gHold+1:Math.max(0,this.gHold-3) } const iq=D.iq??0, rd=iq>2&&p.st==='atk'&&this.seen.filter(k=>k===p.k).length>=5; if(this.practice){ if(this.tut&&q.free){ q.dir=p.x>q.x?1:-1; if(d>1.2){ this.walk(q,q.dir); return } if(--this.think<=0){ this.think=100; this.vfx.word('!',q.pos(2.15),PAL.boss,.8,.4); this.attack(q,'heavy',.55); return } } if(q.free&&q.st!=='idle')this.idle(q); return } if(this.brain){ const b=q.b, on=b.m||q.free||b.q; if(on&&(q.gt??0)<=0||b.m){ if(run(this,q,p,d)){this.readAction=null;return} } }
+    if(q.gt>0){ q.gt--; q.guard=true; if(q.free&&q.a.cur!=='guard')q.a.play('guard',{fade:.06}); if(q.gt===0&&q.free)this.idle(q); return } if(!q.free)return; if(D.model==='Maniac'&&!this.practice&&maniacAI(this,q,p,d)){this.readAction=null;return;}
+    if((this.readAction || this.airRead.plan) && this.respond(q,d))return;
+    // 固有行動を優先。空ジャンプでも構えてしまうため、着地後の投げが通る。
+    if(this.airRead.decide(this.t,d)){
+      q.want=0; q.guard=true; q.gt=54-p.f;
+      q.a.play('guard',{fade:.06});
+      if(this.t>=(this.readHintAt??0)){
+        this.note('跳びを警戒！ 着地して投げよう',q);
+        this.readHintAt=this.t+420;
+      }
+      return;
+    }
     const see=SEE[Math.min(3,iq)]; /* 技を見てから反応するまでのコマ数 */ const threat=(p.st==='atk'&&p.f>=see&&p.f<p.mv.on&&d<1.35)||this.orbs.some(o=>o.foe===q&&Math.abs(o.x-q.x)<1.6)||(p.st==='cast'&&d<2.2&&p.f<20); if(threat&&!q.react){ q.react=26; if(Math.random()<D.guard+(rd?.38:0)){ if(rd&&!(this.rdT>this.t)){ this.rdT=this.t+420; this.note('同じ技は読まれている！',q) } q.gt=24+Math.random()*16|0; return } } if(q.react)q.react--;
     
     // 中級から：空ぶりを見てなぐり返す。固まったガードは投げでくずす
@@ -110,7 +148,7 @@ export class Fight{
     if(q.y>0||q.vy>0){ q.vy-=.0052; q.y+=q.vy; if(q.y<=0){ q.y=0; q.vy=0; if(q.st==='air'){ this.set(q,'idle','f_idle',{loop:true,fade:.1}); this.vfx.dust(q.pos(.05),5); sfx('land') } } } q.x+=q.vx; if(q.st==='move'||q.st==='idle')q.vx=0; else if(q.st!=='air'&&!(q.st==='down'&&q.y>0)&&!(q.st==='cast'&&q.sp?.kind==='rush'))q.vx*=.86; q.x=Math.max(this.cx-3.9,Math.min(this.cx+3.9,q.x)) }
   touch(q,o,m){ const d=(o.x-q.x)*q.dir, low=o.st==='crouch'||o.mv?.cr; if(d>-.25&&d<m.r+BODY+WR(q,m)&&Math.abs(o.y-q.y)<1.15&&!(m.hi&&low)&&o.st!=='down'&&o.st!=='getup'&&o.inv<=0){ q.done=true; const ac=q.a.A(m.c); if(ac)ac.time=m.pk/60; q.pose=1; if(m.fx)this.vfx.pierce(q.pos(1.02,.95),q.dir,q===this.A?[EL[q.el]?.c??'#ff4ae0','#ffffff']:['#ff3ad0','#ffd0ff']); const c=q===this.A&&q.chain>0?1:0; const wr=WR(q,m); if(wr){ sfx(q.a.wp.w.snd); if(q.a.wp.w.key)this.vfx.slashArc?.(q.pos(1.15,.55),q.dir,q.a.wp.w.key); else if(q.a.wp.w.snd==='steel')for(const h of[-.05,.06])this.vfx.streak(q.pos(m.z+h,1.0),q.dir) } this.hurt(o,q,{d:m.d,st:m.st,push:m.push,hs:m.hs,z:m.z,up:m.up,pal:q===this.A?PAL.hit:PAL.boss}) } }
   // 書き取りラッシュ：その間は計算を止め、パンチだけを見せる
-  holdOn(){ maniacEnd(this); this.hold=true; clean(this,this.B); if(this.practice)this.A.hp=this.A.max; this.gap=1.12; for(const q of[this.A,this.B]){ q.vx=q.vy=0; q.y=0; q.guard=false; this.idle(q) } for(const b of this.orbs)b.o.removeFromParent(); this.orbs=[] }
+  holdOn(){ this.readAction=null; this.airRead.plan=null; maniacEnd(this); this.hold=true; clean(this,this.B); if(this.practice)this.A.hp=this.A.max; this.gap=1.12; for(const q of[this.A,this.B]){ q.vx=q.vy=0; q.y=0; q.guard=false; this.idle(q) } for(const b of this.orbs)b.o.removeFromParent(); this.orbs=[] }
   holdOff(){ this.hold=false; for(const q of[this.A,this.B])if(q.free||q.st==='idle')this.idle(q); this.think=40 }
   async rushHit(n,max,wait){ const {A,B}=this, last=n>=max, k=last?'upper':['jab','elbow','heavy','jab','heavy'][n-1]??'jab', m=MV[k]; A.a.play(m.c,{loop:false,force:true,fade:.04,speed:1.35}); sfx('whoosh'); await wait(m.pk/60/1.35); const p=B.pos(m.z,.1), sp=this.practice, dmg=Math.round(B.max*(last?.12:.025+.005*n)*(A.S.rush??1)); this.hits=n; this.hitT=0; this.ui.combo(n);
     if(last){ this.hold=false; B.inv=0; B.st='idle'; this.hurt(B,{...A,x:A.x,dir:A.dir,mul:1,el:A.el,st:'atk',cd:[]},{d:dmg,up:.125,down:1,br:1,z:1.45,hs:14,pal:SP.sun?.pal??PAL.hit,el:2.2}); B.vx=A.dir*.05; this.vfx.boom.fire(p.x,p.y,p.z,{size:1.5,pal:SP.sun?.pal??PAL.hit}); sfx('boom'); this.shake=.22; this.ui.move('五連アッパー！',true); await wait(.9); return }
@@ -121,7 +159,7 @@ export class Fight{
   ultGo(){ maniacEnd(this); const A=this.A,U=ULT[A.a.name]; clean(this,this.B); if(this.B.st==='act')this.idle(this.B); this.ultUsed=true; this.log.ult=(this.log.ult??0)+1; this.log.sp++; A.inv=9999; A.sp={id:'ult',pal:U.pal}; A.a.play('win',{loop:false,force:true,fade:.05,speed:1.4}); this.ui.move(U.n,true,A.a.name,'ult'); sfx('charge'); sfx('gong'); this.freeze=66; this.zoom=66; this.zq=A; this.ui.cut(U.n,U.pal[2]); this.ult=new Ultra(this); A.a.play('win',{loop:false,force:true,fade:.05,speed:1.4}) }
   ultEnd(){ const {A,B}=this; this.ult=null; A.a.o.rotation.z=0; A.a.show(true); A.y=0; A.inv=30; A.cd=A.cd.map((_,i)=>this.practice?40:SP[A.skills[i].id].cd); this.idle(A); this.hitT=30; if(!this.over){ B.st='down'; B.land=1; B.f=1; B.y=0; B.vy=0 } }
   tick(I){ if(this.hold)return; if(this.rushAt&&this.t>this.rushAt&&this.live&&!this.over&&this.freeze<=0&&this.hs<=0&&this.A.free&&this.B.free&&!this.orbs.length&&this.B.hp>this.B.max*.12){ this.rushAt=0; this.ui.rush?.(); return } if(!this.live&&!this.over)return; if(this.freeze>0){ this.freeze--; const p=this.zq.pos(1.2); this.vfx.trail(p.add(new THREE.Vector3((Math.random()-.5)*1.6,(Math.random()-.5)*1.8,(Math.random()-.5)*1.6)),this.zq.sp?.pal??PAL.boss,1.1); return } if(this.hs>0){ this.hs--; return } this.t++; maniacTick(this); if(this.ult){ this.ult.tick(); for(const q of[this.A,this.B])if(q.fl>0){ q.fl--; q.a.flash('#ff8a70',q.fl/14) } if(this.over&&this.ult)this.slow=Math.max(this.slow,.8); return } const {A,B}=this; if(this.hitT>0&&--this.hitT===0)this.ui.combo(0);
-    if(!this.over){ this.player(A,I); if(this.ult)return; this.ai(B,A); A.cd=A.cd.map(v=>Math.max(0,v-(A.S.cd??1))) } else for(const q of[A,B])q.guard=false;
+    if(!this.over){ this.player(A,I); if(this.ult)return; this.airRead.observe(A,this.t,this.dist()); this.ai(B,A); A.cd=A.cd.map(v=>Math.max(0,v-(A.S.cd??1))) } else for(const q of[A,B])q.guard=false;
     this.body(A,B); this.body(B,A); const d=B.x-A.x,m=BODY*2-Math.abs(d); if(m>0&&Math.abs(A.y-B.y)<1&&A.st!=='down'&&B.st!=='down'){ const s=d>=0?1:-1; A.x-=s*m/2; B.x+=s*m/2 } for(const q of[A,B]){ const o=q===A?B:A; if(q.free||q.st==='guard'){ const n=o.x>=q.x?1:-1; if(n!==q.dir){ q.dir=n } } if(!q.spin)q.a.turn(q.dir>0?Math.PI:0,.4) }
     this.orbs=this.orbs.filter(b=>{ b.t++; b.x+=b.dir*b.v; const p=P(b.x,0,1.2); b.o.position.copy(p); b.o.userData.r.material.rotation+=.2; if(b.o.userData.roll)b.o.userData.roll.rotation.z-=.42*b.dir; b.o.userData.r.scale.setScalar(1+.15*Math.sin(b.t*.5)); this.vfx.trail(p,b.pal,b.lite??1); const e=b.foe; let dead=b.t>90; if(Math.abs(b.x-e.x)<.5&&e.y<1.05&&e.st!=='down'&&e.st!=='getup'&&e.inv<=0){ this.hurt(e,b.own,{d:112,z:1.25,st:28,push:.8,hs:10,pal:b.pal,chip:.2}); dead=true } for(const c of this.orbs)if(c!==b&&c.own!==b.own&&!c.x0&&Math.abs(c.x-b.x)<.4){ dead=true; c.t=999; this.vfx.impact(p,b.pal,1.4); sfx('heavy') } if(dead)b.o.removeFromParent(); return !dead });
     if(this.over){ this.ot++; if(this.ot===26&&this.over==='win')A.a.play('f_idle',{fade:.2}); if(this.ot===44){ const w=this.over==='win'?A:B; w.st='win'; w.a.play(w.va?.win??'win',{loop:false,fade:.25}); w.a.mood='smile' } if(this.ot>150)this.end=true } }
