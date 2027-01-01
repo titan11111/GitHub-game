@@ -1,3 +1,10 @@
+import {phoneScene} from './spatial.js?v=spatial1';
+let field;
+export function phoneView(world,ear,from,to,height){
+  if(!ac||!ear)return;
+  if(!field)field=phoneScene(ac,master,world,new URLSearchParams(location.search).get('phones')||'C');
+  field.update(ear,from,to,height);
+}
 import {AT} from './voice.js';
 // すべてその場で合成する音。BGMはオリジナルのノワール調ループ
 let ac,master,bgm,mode='',step=0,nextT=0,muted=false,noiseBuf;
@@ -17,7 +24,7 @@ export function voice(id){ hush(); const v={ready:false,fail:!ac,wait:0,dur:0,t:
 export function hold(on){ if(!ac)return; on?ac.suspend():ac.resume() }
 export function mute(){ muted=!muted; if(master)master.gain.value=muted?0:.7; return muted }
 export function music(m){ if(mode!==m){mode=m;step=0} }
-function tone(t,f,d,v,type='sine',out=bgm,slide=0){ const o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g).connect(out); o.start(t); o.stop(t+d+.05) }
+function tone(t,f,d,v,type='sine',out=bgm,slide=0){ const o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g).connect(out); o.start(t); o.stop(t+d+.05);return o }
 function hit(t,d,v,fr,type='highpass',out=bgm){ const s=ac.createBufferSource(); s.buffer=noiseBuf; const f=ac.createBiquadFilter(); f.type=type; f.frequency.value=fr; const g=ac.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0008,t+d); s.connect(f).connect(g).connect(out); s.start(t,Math.random()); s.stop(t+d) }
 const bassA=[33,0,36,0,38,0,39,40, 33,0,31,0,28,0,31,32, 29,0,33,0,36,0,35,34, 28,0,32,0,35,0,34,32];
 const chA=[[57,60,64,67],[57,60,64,67],[53,57,60,64],[52,56,62,65]];
@@ -37,9 +44,21 @@ export const sfx={ tock(){if(!ac)return;hit(ac.currentTime,.05,.5,1900,'bandpass
   bell(){if(!ac)return;[0,.9,1.8].forEach(d=>{tone(ac.currentTime+d,523,2,.2,'sine',master);tone(ac.currentTime+d,1318,1.2,.07,'sine',master)})}, glitch(){if(!ac)return;for(let i=0;i<6;i++)hit(ac.currentTime+i*.05,.03,.16,900+i*700,'bandpass',master)} };
 
 // ---- 第二話の音
-let ringT=null; const ringOnce=(v=.1,f=1,at=0)=>{ if(!ac)return; const t=ac.currentTime+at; for(let i=0;i<9;i++){ tone(t+i*.05,1180*f,.06,v,'triangle',master); tone(t+i*.05,1480*f,.05,v*.6,'triangle',master) } };
-Object.assign(sfx,{ ring(v=.1,f=1){ringOnce(v,f)}, pick(){if(!ac)return;hit(ac.currentTime,.05,.3,1300,'bandpass',master);hit(ac.currentTime+.06,.04,.2,900,'bandpass',master)},
-  ringAll(on){ clearInterval(ringT); ringT=null; if(on){ const f=()=>{ if(!ac||ac.state!=='running')return; for(let i=0;i<5;i++)ringOnce(.035,.82+Math.random()*.4,Math.random()*.5) }; f(); ringT=setInterval(f,900) } },
+let ringT=null;
+const pending=new Set();
+function ringTone(...args){
+  const o=tone(...args);
+  pending.add(o);o.onended=()=>pending.delete(o);
+}
+const ringOnce=(v=.1,f=1,at=0,id=null)=>{
+  if(!ac)return;
+  const out=id==null?master:(field?.output(id,at+.52)??master);
+  const t=ac.currentTime+at; for(let i=0;i<9;i++){ ringTone(t+i*.05,1180*f,.06,v,'triangle',out); ringTone(t+i*.05,1480*f,.05,v*.6,'triangle',out) } };
+Object.assign(sfx,{ ring(v=.1,f=1,id=null){ringOnce(v,f,0,id)}, pick(){if(!ac)return;hit(ac.currentTime,.05,.3,1300,'bandpass',master);hit(ac.currentTime+.06,.04,.2,900,'bandpass',master)},
+  ringAll(on){ clearInterval(ringT); ringT=null;
+    for(const o of pending){try{o.stop()}catch{}}
+    pending.clear();field?.clear();
+    if(on){ let offset=0; const f=()=>{ if(!ac||ac.state!=='running')return; for(let i=0;i<5;i++)ringOnce(.035,.82+Math.random()*.4,Math.random()*.5,offset+i); offset+=5 }; f(); ringT=setInterval(f,900) } },
   grind(){if(!ac)return;const t=ac.currentTime;hit(t,.22,.3,240,'lowpass',master);tone(t,86+Math.random()*30,.2,.09,'sawtooth',master,.8);if(Math.random()<.4)hit(t,.05,.16,2400,'bandpass',master)},
   paper(){if(!ac)return;hit(ac.currentTime,.13,.24,4200,'bandpass',master);hit(ac.currentTime+.05,.1,.16,2600,'bandpass',master)}, item(){if(!ac)return;[76,81,88].forEach((n,i)=>tone(ac.currentTime+i*.07,hz(n),.5,.1,'triangle',master))},
   slide(){if(!ac)return;hit(ac.currentTime,.7,.25,700,'bandpass',master)}, clunk(){if(!ac)return;hit(ac.currentTime,.12,.6,420,'lowpass',master);tone(ac.currentTime,150,.12,.3,'square',master,.5)}, chime(){if(!ac)return;[76,72,74,67,67,74,76,72].forEach((n,i)=>tone(ac.currentTime+i*.55+(i>3?.5:0),hz(n),1.6,.13,'sine',master))} });
