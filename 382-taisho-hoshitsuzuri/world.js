@@ -11,6 +11,8 @@ const viewObs=new ResizeObserver(size);viewObs.observe(host);size();
 // ---- 光
 const hemi=new T.HemisphereLight(0xc0a8e8,0x6a4438,1.5);sc.add(hemi);
 const moon=new T.DirectionalLight(0xffc09a,2.2);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:50});moon.shadow.bias=-.002;sc.add(moon,moon.target);
+/* 明るさ：背景が見えるように、露出・環境光・霧をまとめて切り替える */
+const light=k=>{re.toneMappingExposure=[1.3,1.65,2.0][k];hemi.intensity=[1.5,2.5,3.2][k];sc.fog.near=[28,46,60][k];sc.fog.far=[105,150,180][k];sc.fog.color.set([0x42305c,0x5c4a7a,0x6c5a88][k])};
 // ---- 材質
 const gm=new T.DataTexture(new Uint8Array([110,185,255]),3,1,T.RedFormat);gm.minFilter=gm.magFilter=T.NearestFilter;gm.needsUpdate=true;
 const cache={};const toon=c=>cache[c]||(cache[c]=new T.MeshToonMaterial({color:c,gradientMap:gm}));
@@ -142,7 +144,7 @@ const wet=tex(512,512,(g,W,H)=>{g.fillStyle='#b4b4b4';g.fillRect(0,0,W,H);for(le
 for(const t of[cob,nrm])t.repeat.set(24,24);wet.repeat.set(9,9);
 // 映り込み用の夜空（提灯の色を含む）
 const envRT=(()=>{const es=new T.Scene();es.background=new T.Color(0x1c2754);const add=(c,x,y,z,r)=>{const m=new T.Mesh(new T.SphereGeometry(r,12,8),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);es.add(m)};add(0xdfe6ff,-20,30,-30,5);for(let i=0;i<26;i++){const a=i/26*PI*2;add(i%3?0xff9a48:0xffd28a,Math.cos(a)*30,3+R(9),Math.sin(a)*30,R(.8,1.9))}add(0x2a2030,0,-60,0,48);const p=new T.PMREMGenerator(re),rt=p.fromScene(es,.02);p.dispose();return rt.texture})();
-const gr=new T.Mesh(new T.PlaneGeometry(128,128),new T.MeshStandardMaterial({map:cob,normalMap:nrm,normalScale:new T.Vector2(.9,.9),roughnessMap:wet,roughness:.85,metalness:.18,envMap:envRT,envMapIntensity:1.1,color:0xcdb6b4}));gr.rotation.x=-PI/2;gr.receiveShadow=true;sc.add(gr);
+const gr=new T.Mesh(new T.PlaneGeometry(128,128),new T.MeshStandardMaterial({map:cob,normalMap:nrm,normalScale:new T.Vector2(.4,.4),roughnessMap:wet,roughness:1,metalness:.04,envMap:envRT,envMapIntensity:.45,color:0xd8c6c2}));gr.rotation.x=-PI/2;gr.receiveShadow=true;sc.add(gr);
 for(const z of[-6,-5]){mt('#aab4cc',0,.06,z,100,.1,.1);mt('#3a3f52',0,.035,z+.11,100,.05,.08)}for(let i=0;i<117;i++)wd('#3b2c24',-50+i*.86,.018,-5.5,.3,.04,1.7);
 for(let i=0;i<106;i++)st(i%2?'#8c93ae':'#7e85a0',-48+i*.9,.07,-3.75,.87,.14,.36);
 // 庭（通れない所）と塀
@@ -414,6 +416,8 @@ const CF=(()=>{const H=(o,x,z,r)=>{const h=human(o);cafe.add(h.root);h.root.posi
  return{master,maid,tray,guests:[g1,g2,g3],items}})();
 const waiters=[];{const base={boot:0x2a1c17,skin:0xe8bf9c},W=[{ol:false,kimono:0x4a5a6a,obi:0x2a2230,eri:0xdccfb4,haori:0x2f3440,hakama:0x33364f,hair:0x241c22,hat:0x2c2a38},{fem:true,kimono:0xa85a6a,obi:0xefe4cf,eri:0xfff5e4,hakama:0x4b3b70,hair:0x2a2030,rib:0xF5AD16,style:'braid',s:.92},{ol:false,kimono:0x6a5a40,obi:0x3a2a20,eri:0xdccfb4,hakama:0x4a4438,hair:0x5a5660,hat:0x6a5a48},{fem:true,kimono:0x6d8fb0,obi:0xE98439,eri:0xfff5e4,hakama:0x355a63,hair:0x1c141c,hat:0x8a6440,rib:0x3a2416,style:'bob',s:.92},{ol:false,kimono:0x2f4a5a,obi:0x8a2a3c,eri:0xffffff,hakama:0x2a2c3a,hair:0x17162a,s:.8},{fem:true,kimono:0x7a8a5a,obi:0xEDB5C7,eri:0xfff5e4,hakama:0x5a4a3a,hair:0x4a3028,rib:0xD84335,s:.94}];
  W.forEach((o,i)=>{const[sx,nm]=STOPS[i>>1],h=human({...base,...o}),x=sx+(i%2?.75:-1.05),z=i%2?-3.3:-3.45;h.root.position.set(x,0,z);waiters.push({h,sx,x,z,st:'wait',i})})}
-let shk=0;return{bikeObjs,near:v=>{for(const m of NEAR)m.visible=v},shake:v=>{shk=Math.max(shk,v)},takeShake:()=>{const v=shk;shk=0;return v},human,inkStep,STOPS,waiters,cafe,CF,guest,car,T,sc,cam,re,R,saku,chiyo,tsumugi,folk,cat,tram,clueObj,guide,veils,mkEnemy,burst,slash,ring,walk,proj,lk,cp,c3,dips,dl,dip,starM,stars,sky,mo,mog,lamps,pls,trees,lightM,moon,hemi,pt,pm,D,pe,pet,arcs,shock,
+/* 足もとの金の輪：人混みでも主人公を見失わない */
+{const r=new T.Mesh(new T.RingGeometry(.5,.66,32),new T.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.85,depthWrite:false,fog:false}));r.rotation.x=-PI/2;r.position.y=.04;saku.root.add(r)}
+let shk=0;return{light,bikeObjs,near:v=>{for(const m of NEAR)m.visible=v},shake:v=>{shk=Math.max(shk,v)},takeShake:()=>{const v=shk;shk=0;return v},human,inkStep,STOPS,waiters,cafe,CF,guest,car,T,sc,cam,re,R,saku,chiyo,tsumugi,folk,cat,tram,clueObj,guide,veils,mkEnemy,burst,slash,ring,walk,proj,lk,cp,c3,dips,dl,dip,starM,stars,sky,mo,mog,lamps,pls,trees,lightM,moon,hemi,pt,pm,D,pe,pet,arcs,shock,
  low(){pr=1;re.shadowMap.enabled=false;moon.castShadow=false;size()}}
 })();

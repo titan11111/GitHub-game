@@ -18,8 +18,12 @@ function stamp(k){if(S.got[k]){se('ok');return}S.got[k]=1;se('star');star(1);con
  if(n===6){S.fire=14;heal();star(3);say('朔',['六つの町の灯が、そろった。','……空に、花が咲く。'])}}
 
 /* ==== 入れる建物 ==== */
+const planks=(()=>{const c=document.createElement('canvas');c.width=512;c.height=768;const g=c.getContext('2d');let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<12;i++){const x=i*512/12,w=512/12;let y=-R()*200;while(y<768){const h=160+R()*220,v=205+R()*50|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,w,h);g.strokeStyle='rgba(60,40,25,.18)';for(let k=0;k<4;k++){g.beginPath();const a=x+4+R()*(w-8);g.moveTo(a,y);g.bezierCurveTo(a+6,y+h*.3,a-6,y+h*.7,a,y+h);g.stroke()}g.fillStyle='rgba(30,18,10,.75)';g.fillRect(x,y,w,2);y+=h}g.fillStyle='rgba(30,18,10,.75)';g.fillRect(x,0,2,768)}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t})();
 function room(id,o){const g=group(o.x,0,60);g.visible=false;
- box(g,o.floor,0,-.06,4.2,7.6,.12,12.4);for(let i=-3;i<=3;i++)box(g,'#2a1c14',i*1.05,.005,1.2,.02,.01,6.4);
+ /* 板張りの床（一枚の面に描くので、ちらつかない） */
+ box(g,o.floor,0,-.07,4.2,7.6,.12,12.4);{const m=new T.Mesh(new T.PlaneGeometry(7.6,12.4),new T.MeshLambertMaterial({map:planks,color:o.floor}));m.rotation.x=-PI/2;m.position.set(0,.002,4.2);g.add(m)}
  box(g,o.wall,0,1.9,-2,7.6,3.8,.12);for(const s of[-1,1]){box(g,o.wall,s*3.8,1.9,1,.12,3.8,6);for(const z of[-1.9,1])cyl(g,'#4a2e20',s*3.65,1.9,z,.13,3.8)}
  box(g,'#4a2e20',0,3.6,-1.85,7.6,.24,.2);for(const s of[-1,1]){box(g,'#e8dcc4',s*2.4,2.1,-1.92,1.6,1.4,.03,true);for(let i=-2;i<=2;i++)box(g,'#5a3c28',s*2.4+i*.33,2.1,-1.9,.04,1.4,.02);box(g,'#ffcf87',s*3.2,2.9,.2,.28,.4,.28,true)}
  box(g,'#1c120e',0,7.2,-2,8.4,7,.12);for(const q of[-1,1])box(g,'#1c120e',q*3.86,7.2,1,.12,7,6);
@@ -28,10 +32,12 @@ room('shrine',{name:'星見神社の本殿',x:-158,door:[-158,-12.1],floor:'#8a6
  deco:g=>{box(g,'#c8402e',0,.55,-1.45,2.4,1.1,.7);cyl(g,'#c9a45c',0,1.65,-1.5,.06,1);const m=cyl(g,'#dfefff',0,2.3,-1.5,.55,.08,true);m.rotation.x=PI/2;for(const s of[-1,1]){cyl(g,'#f4efe2',s*.85,1.35,-1.35,.1,.5);ball(g,'#6f8a48',s*.85,1.75,-1.35,.22)}},
  use(){const q=[['大吉','待ち人、星の夜に来る。'],['中吉','探し物は、足元を見よ。'],['小吉','急がば、あぜ道。'],['末吉','唐傘には、鈴を三度。'],['吉','鐘の音が、道をひらく。']][S.omi++%5];say('巫女',[`おみくじは「${q[0]}」。`,q[1]])}});
 room('temple',{name:'月影寺の本堂',x:74,door:[74,-12.1],floor:'#9a8a5a',wall:'#3a2a30',who:'和尚',act:'話を聞く',npc:{kimono:0x3a3a4a,haori:0xc9a45c,hakama:0x2a2a34,hair:0xc8a488},nx:1.4,
- deco:g=>{box(g,'#4a2e20',0,.4,-1.5,2.2,.8,.8);cyl(g,'#d9b45a',0,.92,-1.5,.65,.24);ball(g,'#d9b45a',0,1.4,-1.5,.46);ball(g,'#e4c066',0,2.02,-1.5,.28);const h=cyl(g,'#ffe9a8',0,2.02,-1.75,.62,.04,true);h.rotation.x=PI/2;for(const s of[-1,1]){cyl(g,'#8a2a2a',s*1.5,.6,-1.5,.05,1.2);ball(g,'#ffb060',s*1.5,1.3,-1.5,.09,true)}},
+ deco:g=>{const b=window.bakedMesh(T,window.DAIBUTSU,new T.MeshPhongMaterial({vertexColors:true,shininess:60,specular:0x8a6a2a,emissive:0x1a1004}));b.scale.setScalar(1.12);b.position.set(0,0,-1.12);g.add(b);
+  for(const s of[-1,1]){cyl(g,'#8a2a2a',s*1.9,.7,-1.4,.06,1.4);ball(g,'#ffb060',s*1.9,1.5,-1.4,.11,true);cyl(g,'#c9a45c',s*1.45,.3,-.9,.14,.6);ball(g,'#f4b6ca',s*1.45,.72,-.9,.16)}
+  box(g,'#4a2e20',0,.2,-.02,1,.4,.3);cyl(g,'#c9a45c',0,.5,-.02,.14,.16)},
  use(){say('和尚',['外の鐘は、三度ついてくだされ。','町に残った星のしるしは六つ。集めれば、空に良いことがありますぞ。'])}});
 /* 水車小屋：鉢巻きの若い衆が杵でつき、おばあさんが合いの手で返す */
-room('mill',{name:'水車小屋',x:-103,door:[-103,-12.2],floor:'#5a3e2c',wall:'#7a5a3e',who:'おばあさん',act:'一緒につく',npc:{fem:true,kimono:0x5a4a66,obi:0x8a6a44,hakama:0x3a3440,hair:0xd8d4d0,rib:0x5a4a66,s:.9},nx:.95,nz:-.9,
+room('mill',{name:'水車小屋',x:-103,door:[-103.65,-12.2],floor:'#5a3e2c',wall:'#7a5a3e',who:'おばあさん',act:'一緒につく',npc:{fem:true,kimono:0x5a4a66,obi:0x8a6a44,hakama:0x3a3440,hair:0xd8d4d0,rib:0x5a4a66,s:.9},nx:.95,nz:-.9,
  deco:g=>{const M3=S.mill={t:0,beat:0,steam:[],fire:[]};
   /* 臼と餅 */
   cyl(g,'#6a4428',0,.36,-.9,.52,.72);cyl(g,'#8a5c36',0,.74,-.9,.56,.1);for(const y of[.14,.56])cyl(g,'#2a1c14',0,y,-.9,.535,.05);cyl(g,'#3a2616',0,.8,-.9,.44,.02);
@@ -60,16 +66,16 @@ room('mill',{name:'水車小屋',x:-103,door:[-103,-12.2],floor:'#5a3e2c',wall:'
  use(){S.rice++;S.mill.t=.9;if(S.rice%5===0&&C.gift)C.gift();if(S.rice%5){pop(this.x,2.3,59.1,`いいぞ！ ${S.rice%5}／5`,'star')}else{heal();say('おばあさん',['ええ腰の入りじゃったねえ。つきたてを丸めたよ。','（体力がすっかり戻った。おみやげのおにぎりも、もらった）'])}}});
 /* 星見の洋館（yokan.js）：外観は田んぼ道の奥 */
 const KIT={T,box,cyl,ball,mesh,CN,PI};window.YOKAN.outside(group(-77,0,-16.6),KIT);let YK=null;
-room('yokan',{name:'星見の洋館',x:-77,door:[-77,-12.2],floor:'#6a3e22',wall:'#4a2617',who:'令嬢',act:'蓄音機を聴く',npc:{fem:true,kimono:0x7a2a4a,obi:0xc9a45c,hakama:0x2a2440,style:'hime',rib:0xd84335},nx:.95,nz:-.55,
+room('yokan',{name:'星見の洋館',x:-77,door:[-76.85,-12.2],floor:'#6a3e22',wall:'#4a2617',who:'令嬢',act:'蓄音機を聴く',npc:{fem:true,kimono:0x7a2a4a,obi:0xc9a45c,hakama:0x2a2440,style:'hime',rib:0xd84335},nx:.95,nz:-.55,
  deco:g=>{YK=window.YOKAN.inside(g,KIT)},
  use(){S.disc=9;se('waltz');pop(-75.3,2,58.8,'♪','star');say('令嬢',['父が横浜から持ち帰った蓄音機ですの。','一曲、いかが？'],()=>{heal();toast('ゆったりした三拍子に、体力が戻った',2.6)})}});
-room('farm',{name:'農家',x:-90,door:[-90,-12.2],floor:'#7a5a38',wall:'#b9a488',who:'じいさま',act:'話しかける',npc:{kimono:0x6b5a4a,hakama:0x4a4238,hair:0xbfb8b0,hat:0xc9a45c},nx:1.3,
+room('farm',{name:'農家',x:-90,door:[-91.23,-12.2],floor:'#7a5a38',wall:'#b9a488',who:'じいさま',act:'話しかける',npc:{kimono:0x6b5a4a,hakama:0x4a4238,hair:0xbfb8b0,hat:0xc9a45c},nx:1.3,
  deco:g=>{box(g,'#3a2418',-.9,.12,-.9,1.6,.24,1.2);box(g,'#1a1210',-.9,.26,-.9,1,.06,.7);ball(g,'#ff7a3a',-.9,.34,-.9,.17,true);cyl(g,'#222026',-.9,.9,-.9,.3,.35);cyl(g,'#3a2a20',-.9,2.4,-.9,.02,2.6);for(let i=0;i<5;i++)box(g,'#c9a45c',-2.8+i*.16,1.2,-1.8,.07,1.9,.07)},
  use(){if(S.got.hen)say('じいさま',['にわとりが帰ってきて、ありがたいのう。']);else if(S.hen){say('じいさま',[`まだ${S.hens.filter(h=>h.g.visible).length}羽、道で遊んどる。`])}else say('じいさま',['にわとりが3羽、あぜ道の通りへ逃げてしもうた。','近づいて、つかまえてくれんかのう。'],()=>{S.hen=1;S.hens.forEach((h,i)=>{h.g.visible=true;h.x=-96+i*9;h.z=.6+i*.7});toast('通りのにわとりをつかまえよう',2.5)})}});
-room('tea',{name:'茶屋 星の茶',x:134,door:[134,-4.4],floor:'#7a5a38',wall:'#c4b094',who:'看板娘',act:'団子を食べる',npc:{fem:true,kimono:0xb8475d,hakama:0x355a63,style:'braid',rib:0xF5AD16},nx:1.1,
+room('tea',{name:'茶屋 星の茶',x:134,door:[132.92,-4.4],floor:'#7a5a38',wall:'#c4b094',who:'看板娘',act:'団子を食べる',npc:{fem:true,kimono:0xb8475d,hakama:0x355a63,style:'braid',rib:0xF5AD16},nx:1.1,
  deco:g=>{box(g,'#a83230',-1,.46,-.9,2.2,.12,.8);for(const d of[-1.9,-.1])box(g,'#3a2418',d,.22,-.9,.1,.44,.6);cyl(g,'#e8dcc4',-1,.54,-.9,.4,.04);for(let i=0;i<3;i++){ball(g,['#f4b6ca','#f4efe2','#a8c86a'][i],-1.2+i*.17,.64,-.9,.09)}box(g,'#8a6a30',-1.05,.64,-.9,.6,.025,.025);box(g,'#3f6a7a',0,3,-1.8,2.4,.7,.05)},
  use(){heal();say('看板娘',['お団子とお茶、どうぞ。','（体力がすっかり戻った）'],()=>stamp('dango'))}});
-room('chiyogami',{name:'千代紙小間物屋',x:30,door:[-12.2,-4.4],floor:'#7a5a38',wall:'#d9c9ae',who:'店のおねえさん',act:'千代紙を選ぶ',npc:{fem:true,kimono:0x355a63,obi:0xd84335,hakama:0x5a3a5a,style:'braid',rib:0xd84335},nx:1.2,
+room('chiyogami',{name:'千代紙小間物屋',x:30,door:[-10.66,-6.9],floor:'#7a5a38',wall:'#d9c9ae',who:'店のおねえさん',act:'千代紙を選ぶ',npc:{fem:true,kimono:0x355a63,obi:0xd84335,hakama:0x5a3a5a,style:'braid',rib:0xd84335},nx:1.2,
  deco:g=>{const C=['#d84335','#234d69','#F5AD16','#35b878','#8a62d8','#e88aa0','#EDE1CB'];
   for(let r=0;r<3;r++){box(g,'#4a2e20',-1.3,.75+r*.75,-1.72,3.4,.08,.34);for(let i=0;i<8;i++){const x=-2.75+i*.41,y=1.08+r*.75,c=C[(i+r*2)%7],d=C[(i+r*2+3)%7];box(g,c,x,y,-1.75,.32,.54,.05);for(let k=-1;k<=1;k++){const q=box(g,d,x+(k&1?.07:0),y+k*.16,-1.71,.09,.09,.02);q.rotation.z=.785}}}
   box(g,'#6a4a30',-1.3,.42,-.6,2.4,.84,.7);for(let i=0;i<5;i++){box(g,C[i],-2.2+i*.46,.86+i*.004,-.55,.36,.02,.4);}
@@ -158,8 +164,8 @@ function update(dt,t,px,pz,playing){
  if(S.fire>0){S.fire-=dt;for(const f of fw){f.t+=dt;if(f.t>1.5){f.t=-Math.random()*.6;const cx=px+(Math.random()-.5)*16,cy=7+Math.random()*3,a=f.o.geometry.attributes.position;f.c=[cx,cy,-12];f.v=Array.from({length:90},()=>{const u=Math.random()*6.28,w=Math.acos(Math.random()*2-1),r=3+Math.random()*.6;return[Math.sin(w)*Math.cos(u)*r,Math.cos(w)*r,Math.sin(w)*Math.sin(u)*r*.5]});a.array.fill(0)}f.o.visible=f.t>0&&!!f.c;if(f.o.visible){const a=f.o.geometry.attributes.position,k=1-Math.exp(-f.t*3.2);f.v.forEach((v,i)=>a.setXYZ(i,f.c[0]+v[0]*k,f.c[1]+v[1]*k-f.t*f.t*.7,f.c[2]+v[2]*k));a.needsUpdate=true;f.m.opacity=Math.max(0,1-f.t/1.5);if(f.t<dt*1.5)se('link',(Math.random()*7)|0)}}}else for(const f of fw)f.o.visible=false}
 
 /* 今できること（町の中） */
-function near(px,pz){for(const d of doors)if(hyp(px-d.door[0],pz-d.door[1])<1.7)return{n:`${d.name}に入る`,f:()=>C.enter(d),x:d.door[0],z:d.door[1],y:2.2};for(const q of points)if(hyp(px-q.x,pz-q.z)<1.9)return{n:q.name,f:q.f,x:q.x,z:q.z,y:2.2};return null}
+function near(px,pz){for(const q of points)if(hyp(px-q.x,pz-q.z)<1.9)return{n:q.name,f:q.f,x:q.x,z:q.z,y:2.2};return null}
 /* 建物の中 */
-function inside(px,pz){const d=S.room;if(pz<(d.id==='mill'?61.9:61)&&Math.abs(px-d.x-(d.nx||0))<(d.id==='mill'?3:1.9))return{n:d.act,f:()=>d.use(),x:d.x+(d.nx||0),z:60,y:2.4};return{n:'外へ出る',f:C.exit,x:px,z:pz,y:2.4}}
+function inside(px,pz){const d=S.room;if(pz<(d.id==='mill'?61.9:61)&&Math.abs(px-d.x-(d.nx||0))<(d.id==='mill'?3:1.9))return{n:d.act,f:()=>d.use(),x:d.x+(d.nx||0),z:60,y:2.4};return null}
 reset();
-return{reset,show,ring,update,near,inside,get chase(){return S.gh?kasa.position:null},get room(){return S.room},get S(){return S},doors,points,stamp}};
+return{reset,show,ring,update,near,inside,get chase(){return S.gh?kasa.position:null},get room(){return S.room},get S(){return S},doors,points,stamp,kit:{T,box,cyl,ball,mesh,CN,room}}};

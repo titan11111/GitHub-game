@@ -81,7 +81,7 @@ body.end #pad{opacity:0;pointer-events:none}@media(orientation:landscape){body.d
 @media(max-height:460px){#title{padding:3vh 16px 2vh}#title .small{display:none}.dim h2{font-size:26px}.full{gap:7px}.btn{min-height:44px}#rank{font-size:44px}.keys{font-size:13px}.set{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,680px)}.set .btn{font-size:14px}#clues{font-size:14px;line-height:1.4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #tm{white-space:nowrap;font-size:17px}
-</style></head><body>
+#prologue{position:fixed;inset:0;z-index:60;background:#0b0e22;color:#f4e9cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:auto}#prologue[hidden]{display:none}#prologue canvas{width:min(92vw,360px,55vh);border:2px solid #c9a45c;border-radius:6px}#prologue h2{margin:0;font-size:21px;color:#ffe2a0}#prologue p{margin:0;white-space:pre-line;font-size:16px;line-height:1.75;min-height:7.2em}#prologue .row{display:flex;gap:12px;width:min(92vw,360px)}#prologue .row .btn{flex:1;min-width:0}#prologue small{opacity:.6}body.dl #nbar{display:none}</style></head><body>
 <div id="view"><div id="hud" hidden>
  <div class="row"><div id="hpb" aria-label="体力"><div id="hpf"></div></div><div id="pcs" aria-label="星片"><i></i><i></i><i></i></div><div id="tm">3:00</div><button id="pauseBtn" aria-label="ポーズ">Ⅱ</button></div>
  <div id="obj"></div><div id="colh"></div>
@@ -101,7 +101,8 @@ body.end #pad{opacity:0;pointer-events:none}@media(orientation:landscape){body.d
  <div id="menu" class="full dim" hidden><h2 id="mT">ポーズ</h2><div class="set"></div><p class="keys"></p><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn main" id="mR">再開</button><button class="btn" id="mQ">タイトルへ</button></div></div>
 <div id="res" class="full dim" hidden><h2></h2><div id="rank"></div><p id="rmsg" style="margin:0"></p><table><tbody></tbody></table><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn main" id="again">もう一度</button><button class="btn" id="toT">タイトルへ</button></div></div>
 <script src="three.min.js"></script>
-<script src="data.js"></script><script src="katana_mesh.js"></script><script src="world.js"></script><script src="nyudo_mesh.js"></script><script src="kaii.js"></script><script src="land.js"></script><script src="boss.js"></script><script src="yokan.js"></script>
+<script src="data.js"></script><script src="katana_mesh.js"></script><script src="world.js"></script><script src="nyudo_mesh.js"></script><script src="kaii.js"></script><script src="jiin_mesh.js"></script><script src="nouson_mesh.js"></script><script src="land.js"></script><script src="boss.js"></script><script src="daibutsu_mesh.js"></script>
+<script src="yokan.js"></script>
 <script src="extra.js"></script><script src="fc-ios-controller.js"></script><script src="cat.js"></script><script src="sea.js"></script>
-<script src="town2.js"></script><script src="police.js"></script><script src="game.js"></script>
+<script src="town2.js"></script><script src="police.js"></script><script src="genkan.js"></script><script src="prologue.js"></script><script src="game.js"></script>
 </body></html>

@@ -101,3 +101,7 @@ function outside(g,K){const{T,box,cyl,ball,mesh,CN,PI}=K,STONE='#b8b2a4',STONE2=
  const ivy=['#5a7a34','#6f8a38','#8a8a30','#a8742a'];for(let i=0;i<260;i++){const h=.55+((i*37)%100)/100*3.2*(1-((i*13)%7)/14),a=-.2+((i*53)%100)/100*1.5,r=1.39;const l=box(g,ivy[i%4],3.35+Math.sin(a)*r,h,.6+Math.cos(a)*r,.13,.11,.03);l.rotation.set(0,a,(i%5)*.4);if(h>.9&&h<2.1&&Math.abs(a)<.25)l.visible=false;if(h>3.1&&h<4.4&&Math.abs(a)<.25)l.visible=false}
  for(let i=0;i<60;i++){const l=box(g,['#c8782a','#d8a030','#a8521e'][i%3],-3.8+((i*61)%77)/10,.03,3+((i*29)%23)/14,.14,.012,.1);l.rotation.y=i}}
 return{inside,outside}})();
+/* Blender製メッシュ（window.XXX={cols,p,c,s}）を頂点カラー付きの1メッシュにする */
+window.bakedMesh=(T,d,mat)=>{const s=d.s||500,P=new Float32Array(d.p.length),C=new Float32Array(d.p.length),cs=d.cols.map(h=>new T.Color('#'+h)),K='0123456789';
+ for(let i=0;i<d.p.length;i++)P[i]=d.p[i]/s;for(let t=0;t<d.c.length;t++){const c=cs[d.cols.length<=10?K.indexOf(d.c[t]):d.c.charCodeAt(t)-65];for(let v=0;v<3;v++){const o=t*9+v*3;C[o]=c.r;C[o+1]=c.g;C[o+2]=c.b}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.computeVertexNormals();return new T.Mesh(g,mat||new T.MeshLambertMaterial({vertexColors:true}))};

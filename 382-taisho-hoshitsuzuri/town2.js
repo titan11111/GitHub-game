@@ -71,7 +71,7 @@ function friend(dt,T){const p=H.p();if(!S2.friend){mouse.position.y=Math.abs(S(T
  for(const[a,b]of[[-245,-52],[52,245]]){range(a,b,-38,3,9,16);range(a-6,b+6,-54,7,20,22);range(a-10,b+10,-74,10,30,24)}}
 
 /* ---- 田んぼの家のおばあさん：話すと山姥になる。刀は効かないので、逃げる ---- */
-const BA=[183.4,-12.2],granny=V.human({fem:true,kimono:0x5a4a6a,obi:0xc9a45c,haori:0x6a3a4a,hakama:0x3a3448,boot:0x2a1c17,skin:0xe8c4a4,hair:0xd8d4cc,style:'bob',s:.82});
+const BA=[186,-12.2],granny=V.human({fem:true,kimono:0x5a4a6a,obi:0xc9a45c,haori:0x6a3a4a,hakama:0x3a3448,boot:0x2a1c17,skin:0xe8c4a4,hair:0xd8d4cc,style:'bob',s:.82});
 const hag=V.human({fem:true,kimono:0x6a1a22,obi:0x14141c,hakama:0x24181c,boot:0x14100c,skin:0xb8c4a8,hair:0xf4f4ff,style:'hime',s:1.28});
 granny.root.position.set(BA[0],0,BA[1]);hag.root.visible=false;sc.add(granny.root,hag.root);cyl(granny.root,0x6a4a30,.34,.55,.2,.025,1.2);
 for(const s of[-1,1]){add(hag.root,new T3.SphereGeometry(.05,8,6),0xff2a1a,s*.07,1.86,.2,1,true);add(hag.root,new T3.ConeGeometry(.05,.24,6),0xe8dcc4,s*.13,2.14,.04)}
