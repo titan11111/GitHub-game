@@ -22,6 +22,7 @@ function room(id,o){const g=group(o.x,0,60);g.visible=false;
  box(g,o.floor,0,-.06,4.2,7.6,.12,12.4);for(let i=-3;i<=3;i++)box(g,'#2a1c14',i*1.05,.005,1.2,.02,.01,6.4);
  box(g,o.wall,0,1.9,-2,7.6,3.8,.12);for(const s of[-1,1]){box(g,o.wall,s*3.8,1.9,1,.12,3.8,6);for(const z of[-1.9,1])cyl(g,'#4a2e20',s*3.65,1.9,z,.13,3.8)}
  box(g,'#4a2e20',0,3.6,-1.85,7.6,.24,.2);for(const s of[-1,1]){box(g,'#e8dcc4',s*2.4,2.1,-1.92,1.6,1.4,.03,true);for(let i=-2;i<=2;i++)box(g,'#5a3c28',s*2.4+i*.33,2.1,-1.9,.04,1.4,.02);box(g,'#ffcf87',s*3.2,2.9,.2,.28,.4,.28,true)}
+ box(g,'#1c120e',0,7.2,-2,8.4,7,.12);for(const q of[-1,1])box(g,'#1c120e',q*3.86,7.2,1,.12,7,6);
  const npc=person(o.npc,g,o.nx??0,o.nz??-.85,0);o.deco(g);doors.push({id,g,...o,h:npc})}
 room('shrine',{name:'星見神社の本殿',x:-158,door:[-158,-12.1],floor:'#8a6a44',wall:'#6a2a22',who:'巫女',act:'おみくじを引く',npc:{fem:true,kimono:0xf4efe2,hakama:0xc8402e,style:'hime',rib:0xc8402e},nx:1.2,
  deco:g=>{box(g,'#c8402e',0,.55,-1.45,2.4,1.1,.7);cyl(g,'#c9a45c',0,1.65,-1.5,.06,1);const m=cyl(g,'#dfefff',0,2.3,-1.5,.55,.08,true);m.rotation.x=PI/2;for(const s of[-1,1]){cyl(g,'#f4efe2',s*.85,1.35,-1.35,.1,.5);ball(g,'#6f8a48',s*.85,1.75,-1.35,.22)}},
@@ -29,9 +30,34 @@ room('shrine',{name:'星見神社の本殿',x:-158,door:[-158,-12.1],floor:'#8a6
 room('temple',{name:'月影寺の本堂',x:74,door:[74,-12.1],floor:'#9a8a5a',wall:'#3a2a30',who:'和尚',act:'話を聞く',npc:{kimono:0x3a3a4a,haori:0xc9a45c,hakama:0x2a2a34,hair:0xc8a488},nx:1.4,
  deco:g=>{box(g,'#4a2e20',0,.4,-1.5,2.2,.8,.8);cyl(g,'#d9b45a',0,.92,-1.5,.65,.24);ball(g,'#d9b45a',0,1.4,-1.5,.46);ball(g,'#e4c066',0,2.02,-1.5,.28);const h=cyl(g,'#ffe9a8',0,2.02,-1.75,.62,.04,true);h.rotation.x=PI/2;for(const s of[-1,1]){cyl(g,'#8a2a2a',s*1.5,.6,-1.5,.05,1.2);ball(g,'#ffb060',s*1.5,1.3,-1.5,.09,true)}},
  use(){say('和尚',['外の鐘は、三度ついてくだされ。','町に残った星のしるしは六つ。集めれば、空に良いことがありますぞ。'])}});
-room('mill',{name:'水車小屋',x:-103,door:[-103,-12.2],floor:'#6a4a34',wall:'#8a6a4a',who:'おかみさん',act:'米をつく',npc:{fem:true,kimono:0x3f6a7a,hakama:0x4a4238,style:'bob',hat:0x8a6a44,rib:0xc8402e},nx:1.6,
- deco:g=>{cyl(g,'#5a3c28',-1.2,.45,-1,.55,.9);cyl(g,'#efe6d2',-1.2,.92,-1,.45,.06);S.pestle=cyl(g,'#8a5a3a',-1.2,1.6,-1,.1,1.2);for(let i=0;i<4;i++)ball(g,'#d9c9a0',-2.8+i*.1,.35+(i%2)*.4,-1.3,.38);const w=mesh(g,new T.TorusGeometry(1,.09,8,20),'#5a3c28',2.2,2,-1.8);S.gear=w;for(let i=0;i<4;i++){const q=box(w,'#5a3c28',0,0,0,2,.1,.08);q.rotation.z=i*PI/4}},
- use(){S.rice++;S.pound=.35;se('guard');if(S.rice%5===0&&C.gift)C.gift();if(S.rice%5){pop(this.x-1.2,2,59,`ぺったん ${S.rice%5}／5`,'star')}else{heal();say('おかみさん',['つきたてで、おにぎりを握ったよ。','（体力がすっかり戻った。おみやげのおにぎりも、もらった）'])}}});
+/* 水車小屋：鉢巻きの若い衆が杵でつき、おばあさんが合いの手で返す */
+room('mill',{name:'水車小屋',x:-103,door:[-103,-12.2],floor:'#5a3e2c',wall:'#7a5a3e',who:'おばあさん',act:'一緒につく',npc:{fem:true,kimono:0x5a4a66,obi:0x8a6a44,hakama:0x3a3440,hair:0xd8d4d0,rib:0x5a4a66,s:.9},nx:.95,nz:-.9,
+ deco:g=>{const M3=S.mill={t:0,beat:0,steam:[],fire:[]};
+  /* 臼と餅 */
+  cyl(g,'#6a4428',0,.36,-.9,.52,.72);cyl(g,'#8a5c36',0,.74,-.9,.56,.1);for(const y of[.14,.56])cyl(g,'#2a1c14',0,y,-.9,.535,.05);cyl(g,'#3a2616',0,.8,-.9,.44,.02);
+  M3.mochi=ball(g,'#fffaf0',0,.84,-.9,.34,true);M3.mochi.scale.set(.34,.13,.34);M3.str=cyl(g,'#fffaf0',0,.9,-.9,.05,.01,true);
+  /* 杵 */
+  const k=M3.kine=new T.Group();k.position.set(-.75,1.15,-.9);g.add(k);const h=cyl(k,'#b8885a',.42,0,0,.035,.9);h.rotation.z=PI/2;cyl(k,'#a8744a',.85,0,0,.15,.46);cyl(k,'#5a3c28',.85,.17,0,.155,.04);cyl(k,'#5a3c28',.85,-.17,0,.155,.04);
+  /* 鉢巻きの若い衆 */
+  const m=M3.man=person({kimono:0x23426a,obi:0xc8402e,hakama:0x2a2a34,hair:0x16121a,eri:0xfff5e4,s:1.04},g,-1.12,-.9,PI/2);
+  const band=mesh(m.J.hd,new T.TorusGeometry(.176,.026,8,28),'#fbf6ea',0,.285,-.012);band.rotation.x=PI/2-.28;for(const q of[-1,1]){const tl=box(m.J.hd,'#fbf6ea',q*.045,.17,-.22,.04,.17,.015);tl.rotation.z=q*.45}ball(m.J.hd,'#c8402e',0,.33,.165,.022);
+  /* おばあさんの腰掛けと手水桶 */
+  box(g,'#4a2e20',1.05,.17,-.9,.5,.34,.5);cyl(g,'#8a5a3a',.75,.16,-.15,.24,.32);cyl(g,'#9ac8e8',.75,.325,-.15,.21,.015,true);cyl(g,'#3a2418',.75,.24,-.15,.248,.035);
+  /* かまど・釜・せいろ・湯気 */
+  box(g,'#6a625a',-2.6,.4,-1.35,1.1,.8,.9);box(g,'#1a1210',-2.6,.3,-.89,.5,.4,.04);for(let i=0;i<3;i++)M3.fire.push(ball(g,['#ff6a2a','#ffb04a','#ff8a2a'][i],-2.75+i*.15,.24,-.86,.1,true));
+  cyl(g,'#2a2a30',-2.6,.88,-1.35,.42,.18);for(let i=0;i<3;i++){box(g,'#c9a05c',-2.6,1.07+i*.22,-1.35,.68,.19,.68);box(g,'#7a5a30',-2.6,1.17+i*.22,-1.35,.72,.03,.72)}
+  for(let i=0;i<7;i++){const q=new T.Mesh(SP,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false}));g.add(q);M3.steam.push(q)}
+  /* 丸めた餅の台 */
+  box(g,'#8a6440',2.35,.52,-1.2,1.5,.08,.8);for(const a of[1.7,3])box(g,'#4a2e20',a,.26,-1.2,.09,.52,.6);
+  for(let r=0;r<2;r++)for(let i=0;i<5;i++){const q=ball(g,'#fffaf0',1.78+i*.22,.62,-1.38+r*.24,.1,true);q.scale.y=.065}
+  for(const[a,c]of[[2.05,'#d9b45a'],[2.65,'#5a2430']]){cyl(g,'#e8dcc4',a,.62,-.92,.17,.12);ball(g,c,a,.68,-.92,.14).scale.y=.06}
+  /* 米俵と軒先の干し物 */
+  for(const[a,b]of[[-3.15,.22],[-3.15,.62],[3.2,.22]]){const q=cyl(g,'#c9a860',a,b,-.35,.22,.7);q.rotation.x=PI/2;for(const z of[-.52,-.18]){const r=mesh(g,new T.TorusGeometry(.225,.018,6,16),'#7a5a30',a,b,z)}}
+  for(let i=0;i<5;i++){const q=cyl(g,'#f1ead8',-1.5+i*.24,2.85,-1.8,.055,.46);ball(g,'#6f8a48',-1.5+i*.24,3.14,-1.8,.08)}
+  for(let i=0;i<5;i++)ball(g,'#d97a2a',1+i*.14,3-i*.1,-1.8,.09);
+  /* 外で回る水車 */
+  const w=mesh(g,new T.TorusGeometry(.62,.06,8,20),'#4a3020',2.55,2.25,-1.84);S.gear=w;for(let i=0;i<4;i++){const q=box(w,'#4a3020',0,0,0,1.24,.06,.05);q.rotation.z=i*PI/4}},
+ use(){S.rice++;S.mill.t=.9;if(S.rice%5===0&&C.gift)C.gift();if(S.rice%5){pop(this.x,2.3,59.1,`いいぞ！ ${S.rice%5}／5`,'star')}else{heal();say('おばあさん',['ええ腰の入りじゃったねえ。つきたてを丸めたよ。','（体力がすっかり戻った。おみやげのおにぎりも、もらった）'])}}});
 room('farm',{name:'農家',x:-90,door:[-90,-12.2],floor:'#7a5a38',wall:'#b9a488',who:'じいさま',act:'話しかける',npc:{kimono:0x6b5a4a,hakama:0x4a4238,hair:0xbfb8b0,hat:0xc9a45c},nx:1.3,
  deco:g=>{box(g,'#3a2418',-.9,.12,-.9,1.6,.24,1.2);box(g,'#1a1210',-.9,.26,-.9,1,.06,.7);ball(g,'#ff7a3a',-.9,.34,-.9,.17,true);cyl(g,'#222026',-.9,.9,-.9,.3,.35);cyl(g,'#3a2a20',-.9,2.4,-.9,.02,2.6);for(let i=0;i<5;i++)box(g,'#c9a45c',-2.8+i*.16,1.2,-1.8,.07,1.9,.07)},
  use(){if(S.got.hen)say('じいさま',['にわとりが帰ってきて、ありがたいのう。']);else if(S.hen){say('じいさま',[`まだ${S.hens.filter(h=>h.g.visible).length}羽、道で遊んどる。`])}else say('じいさま',['にわとりが3羽、あぜ道の通りへ逃げてしもうた。','近づいて、つかまえてくれんかのう。'],()=>{S.hen=1;S.hens.forEach((h,i)=>{h.g.visible=true;h.x=-96+i*9;h.z=.6+i*.7});toast('通りのにわとりをつかまえよう',2.5)})}});
@@ -46,7 +72,7 @@ room('chiyogami',{name:'千代紙小間物屋',x:30,door:[-12.2,-4.4],floor:'#7a
   for(const s of[2.3,3]){cyl(g,'#c9a45c',s,1,-1.2,.025,2);for(let k=0;k<4;k++){const q=box(g,C[k],s+Math.cos(k*1.57)*.13,2+Math.sin(k*1.57)*.13,-1.17,.2,.09,.02);q.rotation.z=k*1.57+.6}}},
  use(){const q=[['市松','途切れない柄。商いが長く続きますように。'],['麻の葉','すくすく育つ柄。子どもの着物にも。'],['青海波','穏やかな波が、ずっと続くように。'],['矢絣','射た矢は戻らない。門出の柄です。'],['七宝','輪がつながる、ご縁の柄ですよ。']][S.paper++%5];se('ok');say('店のおねえさん',[`本日の一枚は「${q[0]}」。`,q[1]])}});
 room('jail',{name:'警察署の牢屋',x:-36,door:[0,999],jail:true,floor:'#5a564e',wall:'#6a6a72',who:'刑事',act:'',npc:{kimono:0x2a2a34,haori:0x4a3a2a,hakama:0x22222c,hat:0x3a2e22},nx:0,
- deco:g=>{for(let i=-9;i<=9;i++)if(Math.abs(i)>2)cyl(g,'#22242c',i*.36,1.5,-.35,.035,3);box(g,'#22242c',-2.2,2.4,-.35,2.4,.08,.08);box(g,'#22242c',2.2,2.4,-.35,2.4,.08,.08);box(g,'#1a1216',-2.9,1,-1.9,1,2,.06);box(g,'#9ab8e8',2.9,2,-1.9,.9,.7,.06,true);for(let i=-1;i<=1;i++)box(g,'#22242c',2.9+i*.22,2,-1.86,.05,.7,.03)},use(){}});
+ deco:g=>{for(let i=-7;i<=7;i++)cyl(g,'#15161c',i*.5,1.25,1.45,.032,2.5);for(const y of[.08,1.75,2.5])box(g,'#15161c',0,y,1.45,7.4,.08,.08);box(g,'#c9a45c',1.25,1.1,1.5,.2,.28,.06);box(g,'#8a7a50',-1.9,.05,-1.1,1.8,.06,1);box(g,'#4a3a2a',2,.22,-1.5,1.3,.44,.5);cyl(g,'#3a2a1c',-3,.22,.6,.24,.44);box(g,'#1a1216',-2.9,1,-1.9,1,2,.06);box(g,'#9ab8e8',2.9,2,-1.9,.9,.7,.06,true);for(let i=-1;i<=1;i++)box(g,'#22242c',2.9+i*.22,2,-1.86,.05,.7,.03)},use(){}});
 for(const d of doors)if(!d.jail)marker(d.door[0],d.door[1],'入れる',2.7);
 
 /* ==== 外の出来事 ==== */
@@ -97,10 +123,26 @@ function tram(dt,px,pz){const m=V.tram.position,q=S.tram;if(C.ride()==='tram'){q
  if(next!==undefined&&near&&Math.abs(to-m.x)<7&&q.called!==to){q.called=to;se('tram');pop(m.x,3.6,-5.5,'チンチン','star')}
  if(Math.abs(to-m.x)<=step){m.x=to;q.called=null;if(next!==undefined)q.wait=6;else{q.dir*=-1;q.wait=3}}else m.x+=q.dir*step}
 
+const ease=k=>k*k*(3-2*k);
+function millStep(dt,t){const M3=S.mill,h=S.room.h,m=M3.man,X=S.room.x,P=1.7,was=M3.t;M3.t+=dt;
+ /* 0〜0.9 振り上げ、0.9〜1.1 つく、1.1〜 杵が上がり始め、返しが入る */
+ const u=M3.t,lift=u<.9?ease(u/.9):u<1.1?1-((u-.9)/.2)**2:u<1.4?0:ease((u-1.4)/.3)*.12;
+ const a=-.45+2.35*lift;M3.kine.rotation.z=a;
+ m.pose({rx:-.9-1.8*lift,lx:-.9-1.8*lift,re:-.45,le:-.45,bx:.55-.7*lift,ax:-.35,ak:.25,cx:.3,ck:.2,sp:.14,y:-.08*(1-lift),hx:.15},1);m.wind(t,0);
+ const turn=u>1.12&&u<1.55;
+ h.pose({y:-.42,ax:-1.45,cx:-1.45,ak:2.1,ck:2.1,bx:turn?.75:.35,hx:turn?.25:-.05,rx:turn?-1.35:-.75,lx:turn?-1.25:-.75,re:turn?-.3:-1.2,le:turn?-.4:-1.2,sp:.12},turn?.35:.18);h.root.rotation.y=-PI/2;h.wind(t,0);
+ if(was<1.1&&u>=1.1){V.burst(X,.9,59.1,0xffffff,16,1.9,.07,3,.4);se('guard');M3.beat++;pop(X,1.9,59.1,'ぺったん！','star')}
+ if(was<1.3&&u>=1.3)pop(X+(M3.beat%2?.9:-1.1),2.75,59.1,M3.beat%2?'はいっ':'よいしょ！','star');
+ const sq=u>1.08&&u<1.35?1:0;M3.mochi.scale.set(.34+sq*.08,.13-sq*.06,.34+sq*.08);
+ /* 杵を上げると餅がのびる */
+ const st=u>1.4&&u<1.68?Math.sin((u-1.4)/.28*PI):0;M3.str.visible=st>.02;M3.str.scale.set(.06*(1-st*.5),.02+st*.5,.06*(1-st*.5));M3.str.position.y=.86+st*.25;
+ if(M3.t>=P)M3.t-=P;
+ M3.steam.forEach((q,i)=>{const k=(t*.45+i/M3.steam.length)%1,r=.1+k*.28;q.position.set(-2.6+Math.sin(i*2.3+t)*.18*k,1.7+k*1.3,-1.35);q.scale.set(r,r,r);q.material.opacity=.34*(1-k)});
+ M3.fire.forEach((q,i)=>{const r=.08+Math.abs(Math.sin(t*9+i*2))*.06;q.scale.set(r,r*1.5,r*.6)});
+ if(S.gear)S.gear.rotation.z=t*.8}
 function update(dt,t,px,pz,playing){
  marks.forEach((m,i)=>{m.s.position.y=m.y+Math.sin(t*2+i)*.08;const n=Math.abs(m.x-px)<22;m.s.visible=m.r.visible=n&&!C.fighting()});shine.visible=!S.got.bamboo||Math.sin(t*2)>0;
- if(S.room){const h=S.room.h;h.pose({rx:S.room.id==='mill'&&S.pound>0?-1.4:-.3,lx:-.3,re:-.7,le:-.7,hy:Math.sin(t*.5)*.25},.1);h.wind(t,0);if(S.gear)S.gear.rotation.z=t*.8}
- S.pound=Math.max(0,S.pound-dt);if(S.pestle)S.pestle.position.y=1.6-Math.sin(S.pound/.35*PI)*.55;
+ if(S.room&&S.room.id==='mill')millStep(dt,t);else if(S.room){const h=S.room.h;h.pose({rx:-.3,lx:-.3,re:-.7,le:-.7,hy:Math.sin(t*.5)*.25},.1);h.wind(t,0);if(S.gear)S.gear.rotation.z=t*.8}
  S.cool=Math.max(0,S.cool-dt);S.swing=Math.max(0,S.swing-dt*.6);ringer.position.x=61+Math.sin(S.swing*14)*S.swing*.5;
  if(!playing)return;
  tram(dt,px,pz);chaser(dt,t);
@@ -112,6 +154,6 @@ function update(dt,t,px,pz,playing){
 /* 今できること（町の中） */
 function near(px,pz){for(const d of doors)if(hyp(px-d.door[0],pz-d.door[1])<1.7)return{n:`${d.name}に入る`,f:()=>C.enter(d),x:d.door[0],z:d.door[1],y:2.2};for(const q of points)if(hyp(px-q.x,pz-q.z)<1.9)return{n:q.name,f:q.f,x:q.x,z:q.z,y:2.2};return null}
 /* 建物の中 */
-function inside(px,pz){const d=S.room;if(pz<61&&Math.abs(px-d.x-(d.nx||0))<1.9)return{n:d.act,f:()=>d.use(),x:d.x+(d.nx||0),z:60,y:2.4};return{n:'外へ出る',f:C.exit,x:px,z:pz,y:2.4}}
+function inside(px,pz){const d=S.room;if(pz<(d.id==='mill'?61.9:61)&&Math.abs(px-d.x-(d.nx||0))<(d.id==='mill'?3:1.9))return{n:d.act,f:()=>d.use(),x:d.x+(d.nx||0),z:60,y:2.4};return{n:'外へ出る',f:C.exit,x:px,z:pz,y:2.4}}
 reset();
 return{reset,show,ring,update,near,inside,get chase(){return S.gh?kasa.position:null},get room(){return S.room},get S(){return S},doors,points,stamp}};

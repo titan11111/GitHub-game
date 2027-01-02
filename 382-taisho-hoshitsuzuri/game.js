@@ -61,7 +61,7 @@ function moveIn(){let x=stick.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowL
 
 /* ---------------- 状態 ---------------- */
 let gs='title',paused=false,G,p,T=0,menuFrom='';
-function reset(){if(PO)PO.reset();if(TW)TW.reset();lastStage=0;homeBikes();if(typeof BT!=='undefined'){BT.stop();KT.revive()}if(G&&G.cf){$('order').hidden=true;V.CF.items.forEach(m=>m.visible=false)}if(G)G.en.forEach(e=>e.v.kill());p={x:-22.5,z:1.6,a:PI/2,hp:P.hp,st:'idle',t:0,star:0,col:0,shCd:0,combo:0,wk:0,inv:0,buf:0,bk:'',gd:-9,vx:0,vz:0,hits:0,par:0,wt:0};
+function reset(){if(PO)PO.reset();if(TW)TW.reset();lastStage=0;homeBikes();if(typeof BT!=='undefined'){BT.stop();KT.revive()}if(G&&G.cf){$('order').hidden=true;V.CF.items.forEach(m=>m.visible=false)}if(G)G.en.forEach(e=>e.v.kill());if(CT)CT.c.caught=0;tk=0;askBox.hidden=true;p={x:-22.5,z:1.6,a:PI/2,hp:P.hp,st:'idle',t:0,star:0,col:0,shCd:0,combo:0,wk:0,inv:0,buf:0,bk:'',gd:-9,vx:0,vz:0,hits:0,par:0,wt:0};
  G={left:DATA.time,el:0,q:0,ev:[false,false,false],en:[],dlg:[],dt:0,hs:0,ch:null,tr:null,trCd:0,grace:0,wrong:0,cine:0,end:0,shake:0,lampK:.55,sky:gs==='title'?1:0,hint:{},wave:0,fl:0};
  pops.forEach(q=>{q.t=0;q.e.style.opacity=0});document.body.classList.remove('dl','end');clearIn();for(const i of['choose','trace','res','menu','pal'])$(i).hidden=true;$('dlg').hidden=true;$('toast').classList.remove('on');$('boss').hidden=true;hudCol();V.tsumugi.root.position.set(9.4,0,-1.6);V.tram.position.set(4,0,-5.5);V.tram.visible=true;V.car.position.set(-13,0,-2.2);V.car.rotation.y=0;V.car.visible=true;EX&&EX.reset()}
 const inR=(k,x,z)=>{const r=DATA.rects[k];return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]};
@@ -72,7 +72,7 @@ function ride(b){myBike=b;V.bike=b.g;for(const o of b.obs)o[2]=0;board('bike')}
 const blocked=(x,z,o)=>OBS.some(([a,b,r])=>{const d=hyp(x-a,z-b);return d<r&&d<hyp(o.x-a,o.z-b)-1e-6});
 const CAFE=[-3,58.9,3.4,63.4];
 const roomBox=()=>EX.room?[EX.room.x-3.2,59.7,EX.room.x+3.2,63.4]:CAFE;
-function ok(x,z,e){if(BT.on&&!e){const a=BT.arena;return x>=a[0]&&x<=a[2]&&z>=a[1]&&z<=a[3]}if(!e&&G.in){const r=roomBox();return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]&&(!!EX.room||hyp(x,z-58.3)>.8)}if(!e&&(blocked(x,z,p)||inBox(x,z,.22)))return false;if(e&&e.k==='boss'||G.q===5)return inR('plaza',x,z)&&x>4.8&&z>8.4;for(const k in DATA.rects){if(k==='plaza'&&G.q<4)continue;if(k==='link'&&G.q<4){if(x<2&&inR(k,x,z))return true;continue}if(k==='way2'&&G.q<4&&z>6.6)continue;if(inR(k,x,z))return true}return false}
+function ok(x,z,e){if(BT.on&&!e){const a=BT.arena;return x>=a[0]&&x<=a[2]&&z>=a[1]&&z<=a[3]}if(!e&&G.in){const r=roomBox();if(EX.room&&EX.room.id==='mill')return x>=EX.room.x+1.45&&x<=r[2]&&z>=60.3&&z<=r[3];if(PO&&PO.S.mode==='jail')return x>=r[0]+.2&&x<=r[2]-.2&&z>=r[1]&&z<=61;return x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]&&(!!EX.room||hyp(x,z-58.3)>.8)}if(!e&&(blocked(x,z,p)||inBox(x,z,.22)))return false;if(e&&e.k==='boss'||G.q===5)return inR('plaza',x,z)&&x>4.8&&z>8.4;for(const k in DATA.rects){if(k==='plaza'&&G.q<4)continue;if(k==='link'&&G.q<4){if(x<2&&inR(k,x,z))return true;continue}if(k==='way2'&&G.q<4&&z>6.6)continue;if(inR(k,x,z))return true}return false}
 function go(o,dx,dz,e){const n=Math.max(1,Math.ceil(hyp(dx,dz)/.3));dx/=n;dz/=n;for(let i=0;i<n;i++){if(ok(o.x+dx,o.z+dz,e)){o.x+=dx;o.z+=dz}else if(ok(o.x+dx,o.z,e))o.x+=dx;else if(ok(o.x,o.z+dz,e))o.z+=dz}}
 /* 表示の小物 */
 const pops=Array.from({length:14},()=>{const e=document.createElement('div');e.className='pop';$('hud').append(e);return{e,t:0}});let pI=0;
@@ -81,7 +81,7 @@ let toT=0;function toast(s,t=1.8){$('toast').textContent=s;$('toast').classList.
 const hintOnce=(k,s,t=3)=>{if(!G.hint[k]){G.hint[k]=1;toast(s,t)}};
 function hudCol(){const c=DATA.colors[p.col];$('colBtn').innerHTML=`<big>${c.crest}</big>${c.name}`;$('colBtn').style.setProperty('--cc',c.hex);$('colh').textContent=`色 ${c.crest} ${c.name}（${c.eff}）　Qでパレット`;V.saku.J.blade.color.set(c.hex)}
 const kn=(t,k)=>touch?t:k;
-function say(who,arr,then){G.dlg=arr.map(s=>[who,s]);G.then=then;G.dt=0;showDlg()}
+function say(who,arr,then){if(who!=='朔')G.talkObj=talkTarget();G.dlg=arr.map(s=>[who,s]);G.then=then;G.dt=0;showDlg()}
 function showDlg(){const d=G.dlg[0];$('dlg').hidden=!d;document.body.classList.toggle('dl',!!d);if(d){$('dlg').children[0].textContent=d[0];$('dlg').children[1].textContent=d[1];se('talk')}}
 function pause(v){if(v&&gs!=='play')return;paused=v;menuFrom='pause';$('menu').hidden=!v;$('mT').textContent='ポーズ';$('mR').textContent='再開';$('mQ').hidden=false;clearIn();if(v)drawSet()}
 
@@ -173,7 +173,7 @@ const calm=()=>!alive().length&&G.q!==3&&G.q!==5;
 function board(k){const v=V[k];G.ride=k;G.v=0;G.h=v.rotation.y;clearIn();se('ok');toast(k==='tram'?'左右で運転。Yで降りる':k==='bike'?'Xでチリンチリン、Yで降りる':'スティックで運転。Yで降りる',2.5)}
 function leave(){const v=V[G.ride];if(G.ride==='tram'){p.x=v.position.x;p.z=-3.2;if(blocked(p.x,p.z,{x:p.x,z:0}))p.x+=1.2}else{p.x=v.position.x;const z=v.position.z+1.4;p.z=z<=6.8?z:v.position.z-1.4;if(inBox(p.x,p.z,.22))p.z=v.position.z}if(G.ride==='bike')parkBike(myBike);G.ride=null;G.v=0;p.sp=0;se('ok');clearIn()}
 function enter(){G.in=true;G.back={x:p.x,z:p.z};p.x=0;p.z=62.6;p.a=PI;V.cp.set(0,2.6,68);V.lk.set(0,1.2,59.5);se('ok');G.cf={st:'wait',t:0,item:-1,sit:false,sel:0};V.CF.maid.root.position.set(-2.4,0,-.75)}
-function visit(d){G.in=true;G.cf=null;G.back={x:p.x,z:p.z};EX.show(d.id);p.x=d.x;p.z=62.4;p.a=PI;V.cp.set(d.x,2.8,68);V.lk.set(d.x,1.2,59.5);se('ok');toast(d.name,2)}
+function visit(d){G.in=true;G.cf=null;G.back={x:p.x,z:p.z};EX.show(d.id);p.x=d.x+(d.id==='mill'?1.95:0);p.z=d.id==='mill'?61.6:62.4;p.a=PI;V.cp.set(d.x,2.8,68);V.lk.set(d.x,1.2,59.5);se('ok');toast(d.name,2)}
 function exit(){EX.show(null);endCafe();G.in=false;p.x=G.back.x;p.z=G.back.z;p.a=0;V.cp.set(p.x,4,p.z+7);V.lk.set(p.x,1.4,p.z);se('ok')}
 function drive(){const v=V[G.ride],[ix,iz]=moveIn(),im=Math.min(1,hyp(ix,iz));if(edge.y)return leave();if(edge.x){if(G.ride==='bike')EX.ring();else se(G.ride==='tram'?'tram':'horn')}
  if(G.ride==='tram'){G.v+=ix*5*DT;if(Math.abs(ix)<.2)G.v*=.97;G.v=cl(G.v,-9,9);const x=v.position.x+G.v*DT;const c=V.car.position,hit=Math.abs(c.z+5.5)<1.7&&Math.abs(x-c.x)<4.8&&Math.abs(x-c.x)<Math.abs(v.position.x-c.x);if(!hit)v.position.x=cl(x,-42,40);if(hit||x!==v.position.x)G.v=0}
@@ -201,7 +201,7 @@ function cafeStep(){const c=G.cf,m=V.CF.maid.root;c.t+=DT;
  if(c.sit){if(edge.y)stand();return true}
  return false}
 function near3(){if(PO&&PO.S.mode==='jail')return PO.near(p);if(canThrow())return{n:`お皿を投げる（${TW.S.plates}）`,f:throwNow,x:p.x,y:2.8,z:p.z};if(!G.in&&!G.en.length&&!G.ride&&KT.stage===2&&Math.abs(p.x-10)<7&&p.z<3&&G.q!==3&&G.q!==5)return{n:'挑む',f:()=>BT.start(),x:p.x,y:2.6,z:p.z};if(EX.room)return EX.inside(p.x,p.z);if(G.in){const c=G.cf;if(c.sit)return{n:'席を立つ',f:stand,x:p.x,z:p.z,y:2.4};if(p.x<-1.6&&p.z<61.6)return{n:'注文する',f:()=>ask(false),x:p.x,z:p.z,y:2.6};return{n:'店を出る',f:exit,x:p.x,z:p.z,y:2.6}}if(G.q===0&&hyp(p.x-V.chiyo.root.position.x,p.z-V.chiyo.root.position.z)<2.6)return{n:'話す',f:talk,x:V.chiyo.root.position.x,z:V.chiyo.root.position.z,y:2};if(G.q===1){for(let i=0;i<3;i++){const c=DATA.clues[i];if(!G.ev[i]&&hyp(p.x-c.x,p.z-c.z)<2.1)return{n:'調べる',f:()=>take(i),x:c.x,z:c.z,y:2}}}
- if(calm()){const po=police().near(p);if(po)return po;const tw=town().near(p);if(tw)return tw;const gp=V.guest.root.position;if(hyp(p.x-gp.x,p.z-gp.z)<2.6)return{n:'話しかける',f:teaTalk,x:gp.x,z:gp.z,y:2};const ex=EX.near(p.x,p.z);if(ex)return ex;const t=V.tram.position,c=V.car.position;for(const b of V.bikeObjs){const q=b.g.position;if(hyp(p.x-q.x,p.z-q.z)<1.9)return{n:'自転車に乗る',f:()=>ride(b),x:q.x,z:q.z,y:2}}if(Math.abs(p.x-t.x)<3.6&&Math.abs(p.z-t.z)<2.3)return{n:'市電に乗る',f:()=>board('tram'),x:p.x,z:t.z,y:3};if(hyp(p.x-c.x,p.z-c.z)<2.6)return{n:'車に乗る',f:()=>board('car'),x:c.x,z:c.z,y:2.4};if(hyp(p.x-DOOR.x,p.z-DOOR.z)<1.8)return{n:'喫茶に入る',f:enter,x:DOOR.x,z:DOOR.z,y:2.4}}return null}
+ if(calm()){const po=police().near(p);if(po)return po;const tw=town().near(p);if(tw)return tw;const gp=V.guest.root.position;if(hyp(p.x-gp.x,p.z-gp.z)<2.6)return{n:'話しかける',f:teaTalk,x:gp.x,z:gp.z,y:2};if(CT&&!CT.c.caught&&!G.in&&!G.ride&&hyp(p.x-CT.c.x,p.z-CT.c.z)<2.2)return{n:'猫をつかまえる',f:()=>{CT.tag();toast('黒猫がなついた。しばらくついてくる',2.5)},x:CT.c.x,z:CT.c.z,y:1.4};const ex=EX.near(p.x,p.z);if(ex)return ex;const t=V.tram.position,c=V.car.position;for(const b of V.bikeObjs){const q=b.g.position;if(hyp(p.x-q.x,p.z-q.z)<1.9)return{n:'自転車に乗る',f:()=>ride(b),x:q.x,z:q.z,y:2}}if(Math.abs(p.x-t.x)<3.6&&Math.abs(p.z-t.z)<2.3)return{n:'市電に乗る',f:()=>board('tram'),x:p.x,z:t.z,y:3};if(hyp(p.x-c.x,p.z-c.z)<2.6)return{n:'車に乗る',f:()=>board('car'),x:c.x,z:c.z,y:2.4};if(hyp(p.x-DOOR.x,p.z-DOOR.z)<1.8)return{n:'喫茶に入る',f:enter,x:DOOR.x,z:DOOR.z,y:2.4}}return null}
 function teaTalk(){say('お客さん',['ああ、こんばんは。ここのお茶は、本当に美味しいんですよ。','よかったら、一杯いかがです？'],()=>say('朔',['いただきます。……ほっとする味だ。'],()=>{p.hp=P.hp;se('ok');toast('お茶で体力が戻った',2)}))}
 function talk(){faceTo(V.chiyo.root.position);say('千代',['来てくれたのね。今夜、星が七つ、消えたの。','届かなかった手紙が一通ある。手掛かりは三つ。お願い。'],()=>{G.q=1;se('ok');toast('手掛かりを三つ集める',2)})}
 function take(i){const c=DATA.clues[i];if(G.ev[i])return;G.ev[i]=true;se('star');V.burst(c.x,1.4,c.z,0xffe9a8,18,3,.12,0,.7);say(c.name,c.txt,()=>{if(G.ev.every(Boolean)){G.q=2;openChoose()}})}
@@ -256,13 +256,14 @@ function step(){T+=DT;if(toT>0&&!paused&&(toT-=DT)<=0)$('toast').classList.remov
  if(gs==='play'){const free=G.ride||G.in||BT.on||TW&&TW.S.swim;if(!free)G.el+=DT;if(!BT.on){const was=G.left;G.left=Math.max(0,G.left-DT);for(const t of[30,10])if(was>t&&G.left<=t)toast(`大入道の襲来まで ${t}秒`,2.5);
    if(G.left<=0&&!G.en.length&&!G.dlg.length&&!G.ch&&!G.tr&&!G.cine&&!G.pal&&!G.in&&!(TW&&TW.S.swim)&&G.q!==3&&G.q!==5)BT.start()}
   if(G.pal){G.el-=DT;G.left=Math.min(DATA.time,G.left+DT);palKeys()}
+  else if(G.ask){askStep();p.sp=0;if(p.st!=='idle'&&p.st!=='dead')setSt('idle');G.act=null}
   else if(G.dlg.length){G.dt+=DT;if(((edge.y||edge.x||edge.ok)&&G.dt>.12)||G.dt>5){G.dlg.shift();G.dt=0;showDlg();if(!G.dlg.length){const f=G.then;G.then=null;for(const k in edge)delete edge[k];f&&f()}}p.sp=0;if(p.st!=='idle'&&p.st!=='dead')setSt('idle')}
   else if(G.ch){if(edge.dl){G.ch.i=(G.ch.i+2)%3;selC();se('talk')}if(edge.dr){G.ch.i=(G.ch.i+1)%3;selC();se('talk')}if(edge.x||edge.ok||edge.y)pick(+cb.children[G.ch.i].dataset.c)}
   else if(G.tr)trace();
   else if(G.cine)cine();
   else if(G.hs>0){G.hs--;for(const k of['x','a','b'])if(edge[k]){p.bk=k;p.buf=P.buf+.05}}
   else if(G.ride){p.inv=Math.max(0,p.inv-DT);drive();if(BT.on){BT.step(DT);if(BT.on&&G.ride==='car')BT.ram(V.car.position,G.v,DT,v=>{G.v*=v;G.shake=.5})}}
-  else if(TW&&TW.swimStep(DT,edge.y||edge.ok)){G.act=TW&&TW.S.swim&&TW.S.swim.mode==='sea'?{n:'岸へ戻る',x:p.x,y:2.6,z:p.z}:null}
+  else if(TW&&TW.swimStep(DT,edge.y||edge.ok,edge.x||edge.a||edge.y||edge.ok)){const l=TW.swimLabel();G.act=l?{n:l,x:p.x,y:3,z:p.z}:null}
   else if(G.in&&G.cf&&cafeStep()){p.sp=0;if(p.st!=='idle')setSt('idle');G.act=G.cf&&G.cf.sit&&G.cf.st==='sip'?{n:'席を立つ',x:p.x,y:2.4,z:p.z}:null}
   else{player();push();if(gs==='play'){if(BT.on){BT.step(DT);const c=V.car.position;const nc=hyp(p.x-c.x,p.z-c.z)<2.6,th=!nc&&canThrow();G.act=nc?{n:'車に乗る',x:c.x,y:2.4,z:c.z}:th?{n:`お皿を投げる（${TW.S.plates}）`,x:p.x,y:2.8,z:p.z}:null;if(G.act&&edge.y)nc?board('car'):throwNow()}else{enemies();if(gs==='play')quest()}}}
  }else if(gs==='ending'){if(G.dlg.length){G.dt+=DT;if(G.dt>2.8){G.dlg=[];showDlg()}}for(const e of G.en){e.t+=DT}G.en=G.en.filter(e=>{if(e.t>.9){e.v.kill();return false}return true});p.sp=0;p.t+=DT;if(p.st!=='idle')setSt('idle');ending()}
@@ -299,12 +300,27 @@ function drill(dt){const c=V.chiyo,cr=c.root;kt+=dt;const cyc=(T%14);
  cr.rotation.y+=wrap(.5-cr.rotation.y)*.1;c.J.sw.visible=true;c.J.hl.visible=false;
  const k=KATA[ki];c.pose(k.q,k.cut!==undefined?.45:.14);
  if(kt>k.t){kt=0;ki=(ki+1)%KATA.length;const n=KATA[ki];if(n.cut!==undefined&&gs==='play'&&Math.abs(p.x-cr.position.x)<14)V.slash(cr.position.x,1.1,cr.position.z,cr.rotation.y,n.cut,0xffb8c4,.7,n.cut<0?-1:1)}}
+/* ---------- 問いと選択肢 ---------- */
+const askBox=document.createElement('div');askBox.id='ask';askBox.hidden=true;$('order').parentNode.append(askBox);
+const selA=()=>[...askBox.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('sel',i===G.ask.sel));
+function choose(title,opts,cb){G.ask={sel:0,t:0,cb,n:opts.length,py:0};askBox.textContent='';const h=document.createElement('b');h.textContent=title;askBox.append(h);opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(i);askBox.append(b)});askBox.hidden=false;document.body.classList.add('dl');selA();clearIn()}
+function answer(i){const a=G.ask;if(!a||paused||a.t<.35)return;G.ask=null;askBox.hidden=true;document.body.classList.remove('dl');clearIn();a.cb(i)}
+function askStep(){const a=G.ask;a.t+=DT;const y=stick.y>.5?1:stick.y<-.5?-1:0;if(edge.dl||edge.du||y<0&&a.py>=0){a.sel=(a.sel+a.n-1)%a.n;selA();se('talk')}else if(edge.dr||edge.dd||y>0&&a.py<=0){a.sel=(a.sel+1)%a.n;selA();se('talk')}a.py=y;if(edge.x||edge.ok||edge.y)answer(a.sel)}
 let PO=null;
-const police=()=>PO||(PO=window.__po=window.makePolice(V,KT,{pop,se:n=>se(n),say,toast,p:()=>p,speed:P.speed,busy:()=>BT.on||G.en.length>0||gs!=='play',
+const police=()=>PO||(PO=window.__po=window.makePolice(V,KT,{pop,se:n=>se(n),say,toast,p:()=>p,speed:P.speed,busy:()=>!!(TW&&TW.S.swim)||BT.on||G.en.length>0||gs!=='play',indoor:()=>!!G.in,room:()=>G.in&&EX.room?EX.room.id:'',door:id=>EX.doors.find(d=>d.id===id),asking:()=>!!G.ask||G.dlg.length>0,choose,enterRoom:id=>{if(G.ride)leave();if(G.in){endCafe();EX.show(null);G.in=false;p.x=74;p.z=-3.4}visit(EX.doors.find(d=>d.id===id))},leaveRoom:(x,z)=>{exit();p.x=x;p.z=z;V.cp.set(x,4,z+7);V.lk.set(x,1.4,z)},
  jailIn:()=>{leave&&G.ride&&leave();clearIn();const d=EX.doors.find(d=>d.id==='jail');visit(d);G.back={x:52,z:-3.8}},jailOut:(x,z)=>{EX.show(null);G.in=false;p.x=x;p.z=z;p.a=0;V.cp.set(x,4,z+7);V.lk.set(x,1.4,z)}}));
+/* ---------- 会話中は、話す人と主人公にカメラを寄せる ---------- */
+const wp=new window.THREE.Vector3(),tc=new window.THREE.Vector3(),tl=new window.THREE.Vector3(),tm=new window.THREE.Vector3();let tk=0;
+const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};
+function talkTarget(){if(!G||!p)return null;const L=[V.chiyo,V.tsumugi,V.guest,V.CF.maid,...V.folk,...V.waiters.map(w=>w.h),...EX.doors.map(d=>d.h)].map(h=>h.root);L.push(...KT.movers.map(m=>m.g));if(PO)for(const c of PO.cops)if(c.on)L.push(c.h.root);
+ let best=null,bd=5.5;for(const o of L){if(!shown(o))continue;o.getWorldPosition(wp);const d=hyp(wp.x-p.x,wp.z-p.z);if(d<bd){bd=d;best=o}}return best}
+function talkCam(dt){const o=G.talkObj,on=gs==='play'&&(G.dlg.length||G.ask)&&o&&shown(o)&&!G.en.length&&!BT.on&&KT.stage!==1&&!(V.cafe.visible&&!G.in);
+ if(on){o.getWorldPosition(wp);const sep=hyp(wp.x-p.x,wp.z-p.z),tall=V.cam.aspect<1,mx=(wp.x+p.x)/2,mz=(wp.z+p.z)/2,dist=(tall?3.4:2.7)+sep*(tall?1.2:.5);
+  tm.set(mx+(Math.abs(wp.x-p.x)<.6?1.3:0),2.1+sep*.15,mz+dist);tl.set(mx,G.ask?.15:.8,mz);if(tk<=0){tc.copy(tm)}else tc.lerp(tm,Math.min(1,dt*6))}
+ tk=cl(tk+(on?dt*2.6:-dt*3.5),0,1);if(tk<=0)return;const e=tk*tk*(3-2*tk);V.cam.position.lerp(tc,e);V.cam.lookAt(wp.copy(V.lk).lerp(tl,e))}
 let CT=null,TW=null,lastStage=0,roarT=4,shoutT=0;
 const SHOUT=['キャー！','出たぁ！','大入道だ！','逃げろー！','現れた！'];
-const town=()=>TW||(TW=window.__tw=window.makeTown2(V,{pop,se:n=>se(n),say,toast,p:()=>p,heal:()=>{p.hp=P.hp},speed:P.speed,bikeNear:()=>{const b=V.bikeObjs[0];if(b&&G.ride!=='bike'){b.g.position.set(179,0,-2.2);b.g.rotation.y=PI/2}},grab:(d,o)=>{if(p.hp>1)hurt(Math.min(d,p.hp-1),{x:o.x,z:o.z,aid:-500-(T|0)},{})},boss:()=>BT.on,bite:()=>BT.plate(12),tall:()=>innerHeight>innerWidth}));
+const town=()=>TW||(TW=window.__tw=window.makeTown2(V,{pop,se:n=>se(n),say,toast,p:()=>p,heal:()=>{p.hp=P.hp},speed:P.speed,bikeNear:()=>{const b=V.bikeObjs[0];if(b&&G.ride!=='bike'){b.g.position.set(179,0,-2.2);b.g.rotation.y=PI/2}},grab:(d,o)=>{if(p.hp>1)hurt(Math.min(d,p.hp-1),{x:o.x,z:o.z,aid:-500-(T|0)},{})},boss:()=>BT.on,bite:()=>BT.plate(12),tall:()=>innerHeight>innerWidth,choose,shake:v=>{G.shake=Math.max(G.shake||0,v)}}));
 function drama(dt){if(!dt||gs!=='play')return;const st=BT.on?3:KT.stage;if(st&&!lastStage){KT.panic(9);se('roar');se('scream');shoutT=0;A.bgm('rage');toast('キャー！大入道が現れた！',2.6)}
  if(!st&&lastStage&&!G.en.length)A.bgm('walk');lastStage=st;if(!st)return;
  if((roarT-=dt)<=0){roarT=5+Math.random()*3;se('roar');V.shake(.18)}
@@ -329,7 +345,7 @@ function npc(dt){CT=CT||window.makeCat(V,{pop,se:n=>se(n),ok});window.__cat=CT;c
  const near=hyp(p.x+19.5,p.z+1.2)<4.5&&gs!=='title';if(!near)drill(dt);else{c.J.sw.visible=false;c.J.hl.visible=true;cr.rotation.y+=wrap(Math.atan2(p.x-cr.position.x,p.z-cr.position.z)-cr.rotation.y)*.1;const tk=G.dlg.length&&G.dlg[0][0]==='千代';c.pose({rx:-.55,ry:.55,re:-1,lx:-.55,ly:-.55,le:-1,hx:tk?Math.sin(T*5)*.06:0,bx:tk?.06+Math.sin(T*2)*.03:.02},.12)}c.wind(T,.1);
  const t=V.tsumugi,tr=t.root;if(gs==='ending'){const d=hyp(p.x-tr.position.x,p.z-tr.position.z);if(d>1.5){const a=Math.atan2(p.x-tr.position.x,p.z-tr.position.z);tr.position.x+=Math.sin(a)*dt*3.2;tr.position.z+=Math.cos(a)*dt*3.2;tr.rotation.y=a;t.pose(V.walk(T*8,.7),.2)}else t.pose(G.end>4.8?{hx:-.4,lx:-.9,ly:-.5,le:-1.3,rx:-.9,ry:.5,re:-1.3}:{hx:.25,lx:-.9,ly:-.5,le:-1.3,rx:-.9,ry:.5,re:-1.3,bx:.08},.1);p.a=Math.atan2(tr.position.x-p.x,tr.position.z-p.z)}else{const x=9.6+Math.sin(T*.4)*1.3,d=Math.cos(T*.4);tr.position.set(x,0,-1.7);tr.rotation.y+=wrap((Math.abs(d)<.35?0:d>0?PI/2:-PI/2)-tr.rotation.y)*.05;t.pose({...V.walk(T*4,Math.abs(d)*.35),lx:-.8,ly:-.5,le:-1.2,rx:-.8,ry:.5,re:-1.2,hy:Math.sin(T*.7)*.5},.15)}t.wind(T,.1);
  V.folk.forEach((h,i)=>{const f=fk[i];f.x+=f.d*f.s*dt*(fig?1.8:1);if(f.x>30)f.d=-1;if(f.x<-32)f.d=1;f.w+=f.s*dt*(fig?1.8:1)*2.4;{const dx=p.x-f.x,near=gs==='play'&&!G.ride&&!G.in&&Math.abs(dx)<2.2&&dx*f.d>-.8&&Math.abs(p.z-f.z)<1,to=near?(p.z<f.z?1:-1):0;f.off=(f.off||0)+(to-(f.off||0))*Math.min(1,dt*4)}h.root.position.set(f.x,0,f.z+f.off);h.root.visible=!(gs==='title'&&f.x>p.x-1);h.root.rotation.y+=wrap(f.d*PI/2-h.root.rotation.y)*.1;const wq=V.walk(f.w,i===2?1:.65);if(h.umb)Object.assign(wq,{rx:-.55,ry:.25,re:-1.7});h.pose(wq,.4);h.wind(T,.2)});
- CT.update(dt,p,gs==='play'&&!G.ride&&!G.in&&!G.dlg.length);
+ CT.update(dt,p,gs==='play'&&!G.ride&&!G.in&&!G.dlg.length,G.in||!!(TW&&TW.S.swim));
  for(const w of V.waiters){const h=w.h,r=h.root,t=V.tram.position,here=gs==='play'&&Math.abs(t.x-w.sx)<1.6&&(G.ride==='tram'&&Math.abs(G.v)<.5);
   if(w.st==='wait'&&here)w.st='board';
   let mv=false;if(w.st==='board'){const tx=t.x+(w.i%2?1.2:-1.2),dx=tx-r.position.x,dz=-4.5-r.position.z,d=hyp(dx,dz);if(d<.12){w.st='gone';se('talk')}else{mv=true;const s=Math.min(d,dt*1.8);r.position.x+=dx/d*s;r.position.z+=dz/d*s;r.rotation.y=Math.atan2(dx,dz)}if(G.ride!=='tram')w.st='wait'}
@@ -371,7 +387,7 @@ const V3=V.c3(0,0,0),V4=V.c3(0,0,0);
 let cafeBack=null;
 function camera(dt){const c=V.cam,tall=c.aspect<1;let k=1-Math.pow(.9,dt*60);
  const inCafe=gs==='play'&&G.dlg.length>0&&G.dlg[0][0]==='千代',cr=V.chiyo.root;V.cafe.visible=inCafe||!!G.in&&!EX.room;
- if(EX.room&&gs==='play'){const fx=EX.room.x+(p.x-EX.room.x)*.5;V.cp.lerp(V.c3(fx,tall?3.6:3,tall?69.6:66.8),k*.6);V.lk.lerp(V.c3(fx,1.1,59.8),k*.6);c.position.copy(V.cp);c.lookAt(V.lk);return}
+ if(EX.room&&gs==='play'){const fx=EX.room.x+(p.x-EX.room.x)*.5;const ml=EX.room.id==='mill';V.cp.lerp(V.c3(ml?EX.room.x:fx,tall?3.6:3,tall?(ml?67.4:69.6):(ml?65.4:66.8)),k*.6);V.lk.lerp(V.c3(ml?EX.room.x:fx,ml?.95:1.1,59.6),k*.6);c.position.copy(V.cp);c.lookAt(V.lk);return}
  if(G.in&&gs==='play'){const o=G.cf,w=o&&G.dlg.length&&G.dlg[0][0]==='マスター'&&!o.sit||o&&o.st==='menu',fx=w?-2.9:o&&o.sit?0:p.x*.6;V.cp.lerp(V.c3(fx*.8,tall?3.4:2.9,tall?69.4:66.6),k*.6);V.lk.lerp(V.c3(fx,1.05,59.4),k*.6);c.position.copy(V.cp);c.lookAt(V.lk);return}
  if(G.ride&&gs==='play'){const v=V[G.ride].position,s=G.ride==='tram'?G.v:Math.cos(G.h)*G.v;const q=G.ride==='bike'&&EX.chase,mx=q?cl((q.x-v.x)*.55,-3,3):s*.3,far=q?3.5:0;V.cp.lerp(V.c3(v.x+(q?mx:0),(tall?5:4.2)+far*.3,v.z+(tall?13:10)+far),k);V.lk.lerp(V.c3(v.x+mx,1.5,v.z),k);c.position.copy(V.cp);c.lookAt(V.lk);return}
  if(inCafe){if(!cafeBack){cafeBack=cr.position.clone();V.cp.set(0,2.5,67);V.lk.set(0,1.3,59)}const u=V.saku.root;u.position.set(-1,0,60.3);u.rotation.y=1.0;cr.position.set(1,0,60.3);cr.rotation.y=-1.0;V.chiyo.J.sw.visible=false;V.chiyo.J.hl.visible=true;
@@ -413,7 +429,7 @@ function townDraw(dt){const t=town();t.update(dt,T);police().update(dt,T,p.st===
  V.saku.root.position.y+=t.bridgeY(p.x,p.z);if(!t.S.swim)V.saku.root.rotation.set(0,V.saku.root.rotation.y,0);
  for(const b of V.bikeObjs)b.g.position.y=t.bridgeY(b.g.position.x,b.g.position.z);for(const m of KT.movers)m.g.position.y=t.bridgeY(m.x,m.z);
  if(KT.stage||BT.on){const bx=KT.bossX;for(const h of[V.chiyo,V.tsumugi,...V.folk,...V.waiters.map(w=>w.h)]){const r=h.root;if(!r.visible||Math.abs(r.position.x-bx)>30)continue;r.rotation.y=Math.atan2(bx-r.position.x,-10-r.position.z);h.pose({rx:-2.85,lx:-2.85,re:-.2,le:-.2,hx:-.5},1)}}
- t.viewStep(dt,p.sp>.3||!!t.S.swim);t.pose(T)}
+ t.viewStep(dt,p.sp>.3||!!t.S.swim);t.pose(T);talkCam(dt)}
 function draw(dt){town();fleeUndo();drama(paused?0:Math.min(dt,.06));ojama(paused?0:Math.min(dt,.06));if(!BT.on){V.tsumugi.root.visible=true;V.cat.g.visible=true}BT.hud();const d=paused||G.tr||G.ch?0:dt;posePlayer(d);cafeLife(d);if(G.ride&&G.ride!=='bike')V.saku.root.visible=false;npc(d);drawEnemies(d);scene(d);camera(paused?0:dt);townDraw(paused?0:Math.min(dt,.06));hud(d);V.re.render(V.sc,V.cam)}
 let last=0,acc=0,slow=0,fr=0;
 function loop(n){requestAnimationFrame(loop);if(window.__hold)return;const d=Math.min(.1,(n-last)/1000||0);last=n;acc+=d>.012&&d<.022?DT:d;let c=0;while(acc>=DT-.001&&c<6){step();acc-=DT;c++}if(c>=6)acc=0;draw(d);if(gs==='play'&&++fr>90){slow+=d>.03?1:-1;slow=Math.max(0,slow);if(slow>80){V.low();slow=-1e9}}}

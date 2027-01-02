@@ -43,7 +43,17 @@ const NEAR=['rub','scratch','hiss','pounce','follow','roll','meow','flee'];
 const draw=list=>{let b=c.k['b'+list.length];const key=list===NEAR?'near':'free';c[key]=c[key]&&c[key].length?c[key]:[...list].sort(()=>Math.random()-.5);return c[key].pop()};
 function begin(n){c.a=n;c.t=0;c.k={};c.n++}
 let tramX=null,cool=0,was=false;
-function update(dt,p,free){if(!dt)return;dt=Math.min(dt,.06);cool-=dt;
+/* つかまえると、しばらく後ろをついてくる */
+const TAG=60;
+function tag(){c.caught=TAG;begin('follow');say('にゃあ♪',1);H.se('meow');V.burst(c.x,.8,c.z,0xffc8da,14,2,.09,2,.5)}
+function trail(dt,p){c.caught-=dt;const bx=p.x-S(p.a)*1.1,bz=p.z-Math.cos(p.a)*1.1,d=hyp(bx-c.x,bz-c.z);
+ if(d>9){c.x=bx;c.z=bz}
+ c.y=0;c.pit=0;c.rol=0;C.hd.rotation.set(0,0,0);C.bd.scale.set(.8,.8,1.5);C.tl.scale.set(1,1,1);C.tl.rotation.set(.3,0,S(c.t*3)*.3);
+ if(d>.35){const s=Math.min(d,Math.min(14,2+d*3)*dt);turn(Math.atan2(bx-c.x,bz-c.z),.35);c.x+=(bx-c.x)/d*s;c.z+=(bz-c.z)/d*s;run(14);c.y=Math.abs(S(c.t*9))*.09}else{sit();turn(Math.atan2(p.x-c.x,p.z-c.z),.2)}
+ c.t+=dt;g.position.set(c.x,c.y,c.z);g.rotation.set(c.pit,c.yaw,c.rol);
+ if(c.caught<=0){c.caught=0;say('にゃ〜（またね）',1);begin('walk')}}
+function update(dt,p,free,inside){if(!dt)return;dt=Math.min(dt,.06);cool-=dt;
+ if(c.caught>0){if(!inside)trail(dt,p);return}
  const t=V.tram.position,tv=tramX===null?0:(t.x-tramX)/dt;tramX=t.x;const d=hyp(p.x-c.x,p.z-c.z),near=free&&d<2.6;
  if(!c.a)begin('walk');
  else if(V.tram.visible&&Math.abs(tv)>.8&&Math.abs(tv)<30&&Math.abs(t.x-c.x)<9&&cool<=0&&c.a!=='tram'){cool=30;begin('tram')}
@@ -54,4 +64,4 @@ function update(dt,p,free){if(!dt)return;dt=Math.min(dt,.06);cool-=dt;
  if(c.a==='walk'||c.a==='tram'||c.a==='follow'||c.a==='flee')legs(0,0,0,0);
  g.position.set(c.x,0,c.z);A[c.a][1](p,dt);c.t+=dt;
  const sx=g.position.x-c.x;g.position.set(c.x+(Math.abs(sx)<.05?sx:0),c.y,c.z);g.rotation.set(c.pit,c.yaw,c.rol)}
-return{update,c,names:NAMES,force:n=>{begin(n)}}};
+return{update,tag,c,names:NAMES,force:n=>{begin(n)}}};

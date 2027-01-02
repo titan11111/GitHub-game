@@ -5,7 +5,7 @@ const mats={},M=(c,o=1,basic)=>{const k=c+o+(basic?'b':'');return mats[k]||(mats
 const add=(g,geo,c,x,y,z,o,basic)=>{const m=new T3.Mesh(geo,M(c,o,basic));m.position.set(x,y,z);g.add(m);return m};
 const box=(g,c,x,y,z,w,h,d,o,b)=>add(g,new T3.BoxGeometry(w,h,d),c,x,y,z,o,b),cyl=(g,c,x,y,z,r,h,n=12)=>add(g,new T3.CylinderGeometry(r,r,h,n),c,x,y,z),
  flat=(g,geo,c,x,y,z,o,b)=>{const m=add(g,geo,c,x,y,z,o,b);m.rotation.x=-PI/2;return m},group=(x,z)=>{const g=new T3.Group();g.position.set(x,0,z);sc.add(g);return g};
-const S2={onigiri:0,friend:false,plates:0,thrown:0,ghostTalk:0,swim:null,view:0};
+const S2={ryo:0,onigiri:0,friend:false,plates:0,thrown:0,ghostTalk:0,swim:null,view:0};
 
 /* ---- 月影寺の庭（枯山水と池） ---- */
 const GX=87,garden=group(GX,-7.6);
@@ -41,28 +41,7 @@ const deckH=1.75,bridgeY=(x,z)=>{if(z<-1.1||z>3.5||x<113.5||x>130.5)return 0;ret
  for(let x=113.5;x<130.5;x+=.5){const y=bridgeY(x+.25,1),m=box(g,(x*2|0)%2?0x9a96a0:0x8e8a96,x+.25,y-.04,1.2,.52,.14,4.4);m.rotation.z=Math.atan2(bridgeY(x+.5,1)-bridgeY(x,1),.5)}
  for(const z of[-.95,3.35])for(let x=113.8;x<=130.3;x+=1.1){box(g,0x77767e,x,bridgeY(x,1)+.22,z,.24,.42,.22);const a=bridgeY(x,1),b=bridgeY(x+1.1,1);if(x<129.5){const m=box(g,0xa8a6ae,x+.55,(a+b)/2+.42,z,1.14,.14,.2);m.rotation.z=Math.atan2(b-a,1.1)}}}
 
-/* ---- 海（流れ着く先） ---- */
-const sea=group(122,75);sea.visible=false;
-flat(sea,new T3.PlaneGeometry(90,70),0x173a6a,0,.05,0);
-const waves=[];for(let i=0;i<70;i++){const m=box(sea,i%3?0x4a7ab8:0xd8e8ff,(i*37%60)-30,.09,(i*53%44)-26,1.2+(i%4)*.4,.03,.09,.8,true);waves.push(m)}
-add(sea,new T3.CircleGeometry(2.6,36),0xfff2c8,-9,10,-30,1,true);
-cyl(sea,0xf4efe2,11,2.2,-18,.8,4.4);cyl(sea,0xc8402e,11,4.6,-18,.9,.5);add(sea,new T3.ConeGeometry(1,1,12),0x3a2a30,11,5.4,-18);add(sea,new T3.SphereGeometry(.34,10,8),0xffe9a8,11,4.9,-17.2,1,true);
-for(const[x,z,r]of[[11,-18,2.6],[-16,-22,3.4],[19,-6,1.6]])add(sea,new T3.DodecahedronGeometry(r,0),0x3a4254,x,-.2,z).scale.y=.45;
-const boat=new T3.Group();box(boat,0x6a4a30,0,.3,0,2.6,.4,1);box(boat,0x4a2e20,0,.55,0,2.2,.12,.8);cyl(boat,0x3a2418,0,1.6,0,.05,2.2);box(boat,0xf4efe2,.55,1.8,0,1,1.4,.04);boat.position.set(-7,0,-9);sea.add(boat);
-
-function startSwim(){S2.swim={t:0,mode:'river'};H.se('guard');H.toast('川に流される……！',2.5);V.ring(122,.2,5,0xc8e8ff,3)}
-function ashore(){const p=H.p();S2.swim=null;sea.visible=false;V.saku.root.rotation.set(0,0,0);p.x=116;p.z=1.4;p.a=PI/2;V.cp.set(p.x,4,p.z+7);V.lk.set(p.x,1.4,p.z);H.se('ok');H.toast('なんとか岸へ戻った',2)}
-/* 1ステップ（1/60秒）ぶん。流されている間は主人公の操作を止める */
-function swimStep(dt,press){const w=S2.swim,p=H.p();if(!w)return false;w.t+=dt;p.sp=0;
- if(w.mode==='river'){p.x=122+S(w.t*1.7)*1.4;p.z=4.6+w.t*3.4;p.a=S(w.t*.9)*2.4;if(Math.floor(w.t*3)!==w.k){w.k=Math.floor(w.t*3);V.burst(p.x,.2,p.z,[0xc8e8ff,0xffffff],6,2,.1,3,.5)}
-  if(w.t>5.6){w.mode='sea';w.t=0;sea.visible=true;V.cp.set(122,4,85);V.lk.set(122,.5,72);H.toast('海まで流されてしまった',3);H.se('big')}}
- else{p.x=122+S(w.t*.35)*3;p.z=73+S(w.t*.23)*2;p.a=S(w.t*.4)*1.5;if(w.t>.8&&press)ashore();else if(w.t>25)ashore()}
- return true}
-/* 描画のあと：主人公を水に寝かせる／橋の高さに合わせる */
-function pose(T){const u=V.saku.root,w=S2.swim,p=H.p();if(!w){return}
- u.position.set(p.x,-.35+S(T*3)*.08,p.z);u.rotation.order='YXZ';u.rotation.set(-1.15+S(T*2.2)*.1,p.a,S(T*1.7)*.18);
- const tall=H.tall();if(w.mode==='river'){V.cp.lerp(new T3.Vector3(p.x,tall?6:4.6,p.z+(tall?11:8)),.08);V.lk.lerp(new T3.Vector3(p.x,.4,p.z),.12)}else{V.cp.lerp(new T3.Vector3(122+S(w.t*.2)*2,tall?5:3.6,tall?87:83),.05);V.lk.lerp(new T3.Vector3(122,.8,68),.05)}
- V.cam.position.copy(V.cp);V.cam.lookAt(V.lk)}
+const SEA=window.makeSea(V,H,S2);
 
 /* ---- ネズミ：おにぎりを供えると仲間になる ---- */
 const HOLE=[-99,-3.2],mouse=group(HOLE[0]+.6,HOLE[1]);
@@ -114,11 +93,11 @@ function update(dt,T){if(!dt)return;cd-=dt;friend(dt,T);yamanba(dt,T);if(!Y.on){
  for(let i=plates.length-1;i>=0;i--){const q=plates[i];q.t+=dt*1.25;const k=Math.min(1,q.t);q.g.position.set(q.a[0]+(q.b[0]-q.a[0])*k,q.a[1]+(q.b[1]-q.a[1])*k+S(k*PI)*2.6,q.a[2]+(q.b[2]-q.a[2])*k);q.g.rotation.x+=dt*14;q.g.rotation.z+=dt*6;
   if(k>=1){V.burst(q.b[0],q.b[1],q.b[2],[0xffffff,0x6a9ae0],26,7,.17,8,.6);V.ring(q.b[0],q.b[1],q.b[2],0xffffff,2.4);H.se('hit');H.pop(q.b[0],q.b[1]+.5,q.b[2],`ガシャン！ ${COUNT[q.n%9]}`,'star');q.hit&&q.hit();sc.remove(q.g);plates.splice(i,1);
    if(q.n===8)H.say('お菊',['九枚……ぜんぶ、当たりました。','今夜は、ぐっすり眠れそうです。ありがとう。'],()=>{H.heal();H.se('star')})}}
- if(sea.visible){waves.forEach((m,i)=>{m.position.x+=dt*(.5+(i%5)*.14);if(m.position.x>32)m.position.x=-32;m.position.y=.09+S(T*2+i)*.05});boat.position.y=S(T*1.4)*.14;boat.rotation.z=S(T*1.1)*.07}}
+ SEA.update(dt,T)}
 function near(p){if(!Y.on&&Y.cool<=0&&hyp(p.x-BA[0],p.z-BA[1])<2.6)return{n:'おばあさんに話しかける',f:talkGranny,x:BA[0],z:BA[1],y:2};if(!S2.friend&&hyp(p.x-HOLE[0],p.z-HOLE[1])<2.2)return{n:'おにぎりを供える',f:feed,x:HOLE[0]+.6,z:HOLE[1],y:1.4};if(hyp(p.x-GP[0],p.z-GP[1])<2.4)return{n:'話しかける',f:talkGhost,x:GP[0],z:GP[1],y:2.4};
- if(p.x>118.5&&p.x<125.5&&p.z>-1.2&&p.z<3.6)return{n:'川へ飛び込む',f:startSwim,x:p.x,z:p.z,y:3.6};
+ if(p.x>118.5&&p.x<125.5&&p.z>-1.2&&p.z<3.6)return{n:'川へ飛び込む',f:SEA.start,x:p.x,z:p.z,y:3.6};
  if(p.x>81&&p.x<93&&p.z<.6)return{n:'庭を眺める',f:()=>{S2.view=5;H.toast('月影寺の庭。静かな水音がする',3)},x:GX,z:-2.6,y:2.4};return null}
 const vp=new T3.Vector3(),vl=new T3.Vector3();let vk=0;
 function viewStep(dt,moved){if(S2.view>0){S2.view=moved?0:S2.view-dt}vk=cl(vk+(S2.view>0?dt*1.6:-dt*2.5),0,1);if(vk<=0)return;const tall=H.tall(),e=vk*vk*(3-2*vk);
  vp.set(GX,tall?9:6.5,tall?5.5:2.5);vl.set(GX,0,-7.8);V.cam.position.lerp(vp,e);vl.lerp(V.lk,1-e);V.cam.lookAt(vl)}
-return{get hag(){return Y.on?hag.root.position:null},update,near,throwPlate,bridgeY,swimStep,pose,viewStep,get S(){return S2},reset(){endHag();Y.cool=0;S2.onigiri=0;S2.friend=false;mouse.position.set(HOLE[0]+.6,0,HOLE[1]);if(onigiriMesh)sc.remove(onigiriMesh);S2.plates=0;S2.thrown=0;S2.view=0;S2.swim=null;sea.visible=false;V.saku.root.rotation.set(0,0,0);for(const q of plates)sc.remove(q.g);plates.length=0}}};
+return{get hag(){return Y.on?hag.root.position:null},update,near,throwPlate,bridgeY,swimStep:SEA.step,pose:SEA.pose,swimLabel:SEA.label,viewStep,get S(){return S2},reset(){endHag();Y.cool=0;S2.onigiri=0;S2.friend=false;mouse.position.set(HOLE[0]+.6,0,HOLE[1]);if(onigiriMesh)sc.remove(onigiriMesh);S2.plates=0;S2.thrown=0;S2.view=0;S2.ryo=0;SEA.reset();for(const q of plates)sc.remove(q.g);plates.length=0}}};
