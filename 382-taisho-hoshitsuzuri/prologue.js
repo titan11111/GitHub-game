@@ -1,11 +1,9 @@
 /* はじまりの物語。タイトル →（とばせる）→ 本編。絵はその場でcanvasに描く。 */
 window.makePrologue=(done,se)=>{
 const PAGES=[
- ['sky','大正十三年、星見町。','この町では、伝えられなかった想いや、\n届かなかった手紙の言葉を、\n夜空の星が預かってくれる。'],
- ['lost','今夜、星が七つ、消えた。','預けられた想いは帰る場所をなくし、\n手紙の文字も、少しずつ白く消えていく。'],
- ['mask','白い面は、迷子の想い。','行き場をなくした想いは面になる。\n忘れられるのが怖くて、\n人の縁を喰いはじめる。'],
- ['giant','そして、大入道。','迷子の面が寄り集まった大きな影。\n町に残った想いまで呑み込もうと、\nくり返し町へやって来る。'],
- ['hero','朔の役目。','朔は、消えた文字を読み戻せる星筆の使い手。\n紬に届くはずだった一通の手紙を解き、\n七つの星と、迷った想いを空へ帰せ。\n\nまずは、千代に話を聞こう。']];
+ ['lost','今夜、星が七つ、消えた。','星は、町の人の「伝えられなかった想い」を\n預かっていたんだ。'],
+ ['giant','迷子の想いは、大入道に。','行き場をなくした想いは白い面になり、\n集まって大入道になる。'],
+ ['hero','キミは朔（さく）。','届かなかった手紙を読んで、\n星と想いを空へ帰そう！']];
 const box=document.createElement('div');box.id='prologue';box.hidden=true;
 box.innerHTML='<canvas width="360" height="300"></canvas><h2></h2><p></p><div class="row"><button class="btn" id="proSkip">とばす</button><button class="btn main" id="proNext">つぎへ</button></div><small></small>';
 document.body.append(box);

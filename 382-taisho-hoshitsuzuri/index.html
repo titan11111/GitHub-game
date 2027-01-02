@@ -81,10 +81,15 @@ body.end #pad{opacity:0;pointer-events:none}@media(orientation:landscape){body.d
 @media(max-height:460px){#title{padding:3vh 16px 2vh}#title .small{display:none}.dim h2{font-size:26px}.full{gap:7px}.btn{min-height:44px}#rank{font-size:44px}.keys{font-size:13px}.set{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,680px)}.set .btn{font-size:14px}#clues{font-size:14px;line-height:1.4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #tm{white-space:nowrap;font-size:17px}
-#prologue{position:fixed;inset:0;z-index:60;background:#0b0e22;color:#f4e9cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:auto}#prologue[hidden]{display:none}#prologue canvas{width:min(92vw,360px,55vh);border:2px solid #c9a45c;border-radius:6px}#prologue h2{margin:0;font-size:21px;color:#ffe2a0}#prologue p{margin:0;white-space:pre-line;font-size:16px;line-height:1.75;min-height:7.2em}#prologue .row{display:flex;gap:12px;width:min(92vw,360px)}#prologue .row .btn{flex:1;min-width:0}#prologue small{opacity:.6}body.dl #nbar{display:none}</style></head><body>
+#prologue{position:fixed;inset:0;z-index:60;background:#0b0e22;color:#f4e9cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:auto}#prologue[hidden]{display:none}#prologue canvas{width:min(92vw,360px,55vh);border:2px solid #c9a45c;border-radius:6px}#prologue h2{margin:0;font-size:21px;color:#ffe2a0}#prologue p{margin:0;white-space:pre-line;font-size:16px;line-height:1.75;min-height:7.2em}#prologue .row{display:flex;gap:12px;width:min(92vw,360px)}#prologue .row .btn{flex:1;min-width:0}#prologue small{opacity:.6}body.dl #nbar{display:none}#info{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px}#info span{background:#0c1230b0;padding:1px 7px;border-radius:4px}
+#walkBtn{pointer-events:auto;margin-top:6px;background:#0c1230c0;border:1px solid var(--gold);border-radius:14px;padding:3px 12px;font-size:12px}
+#flash{position:fixed;inset:0 0 var(--ph) 0;pointer-events:none;opacity:0;z-index:5}
+.pg button.lock{filter:grayscale(1) brightness(.5)}.pg button.lock::before{content:'🔒 '}
+rt{font-size:.5em;line-height:1}
+#nogl{position:fixed;inset:0;z-index:100;background:#0c1230;color:#f4e9cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#toast{width:max-content;max-width:92vw;white-space:normal;text-align:center}</style></head><body>
 <div id="view"><div id="hud" hidden>
  <div class="row"><div id="hpb" aria-label="体力"><div id="hpf"></div></div><div id="pcs" aria-label="星片"><i></i><i></i><i></i></div><div id="tm">3:00</div><button id="pauseBtn" aria-label="ポーズ">Ⅱ</button></div>
- <div id="obj"></div><div id="colh"></div>
+ <div id="obj"></div><div id="info"></div><button id="walkBtn"></button><div id="colh"></div>
  <div id="toast" role="status"></div><div id="act">調べる</div>
  <div id="boss" hidden><span></span><div><i></i></div></div>
  <div id="order" hidden><b>お品書き</b><div class="cols"></div><button id="orderX">あとで</button></div>
@@ -99,10 +104,15 @@ body.end #pad{opacity:0;pointer-events:none}@media(orientation:landscape){body.d
 <div id="choose" class="full dim" hidden><h2>手紙を解く色は？</h2><p id="clues"></p><div class="cols"></div></div>
 <div id="pal" class="full dim" hidden><h2>色を選ぶ</h2><div class="pg"></div><button class="btn" id="palX">閉じる</button></div>
  <div id="menu" class="full dim" hidden><h2 id="mT">ポーズ</h2><div class="set"></div><p class="keys"></p><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn main" id="mR">再開</button><button class="btn" id="mQ">タイトルへ</button></div></div>
-<div id="res" class="full dim" hidden><h2></h2><div id="rank"></div><p id="rmsg" style="margin:0"></p><table><tbody></tbody></table><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn main" id="again">もう一度</button><button class="btn" id="toT">タイトルへ</button></div></div>
+<div id="res" class="full dim" hidden><h2></h2><div id="rank"></div><p id="rmsg" style="margin:0"></p><table><tbody></tbody></table><div class="row" style="flex-wrap:wrap;justify-content:center"><button class="btn main" id="retry" hidden>ボスの手前から</button><button class="btn main" id="again">もう一度</button><button class="btn" id="toT">タイトルへ</button></div></div>
+<div id="flash"></div>
+<script>/* 起動できないときは、理由と再読み込みを出す */
+(function(){var shown=0;function fail(why){if(shown++)return;var d=document.createElement('div');d.id='nogl';d.innerHTML='<h2>ゲームを始められませんでした</h2><p></p><p>ブラウザのタブを閉じて開き直すか、下のボタンを押してね。<br>直らないときは Safari か Chrome の新しい版で開いてください。</p><button class="btn main">再読み込み</button>';d.querySelector('p').textContent=why;d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}
+var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))fail('この端末・ブラウザでは3D表示（WebGL）が使えません。');
+addEventListener('error',function(e){if(!window.__hoshi)fail(e.target&&e.target.src?'読み込みに失敗しました（通信を確認してね）。':'起動中にエラーが起きました：'+e.message)},true)})();</script>
 <script src="three.min.js"></script>
 <script src="data.js"></script><script src="katana_mesh.js"></script><script src="world.js"></script><script src="nyudo_mesh.js"></script><script src="kaii.js"></script><script src="jiin_mesh.js"></script><script src="nouson_mesh.js"></script><script src="land.js"></script><script src="boss.js"></script><script src="daibutsu_mesh.js"></script>
 <script src="yokan.js"></script>
 <script src="extra.js"></script><script src="fc-ios-controller.js"></script><script src="cat.js"></script><script src="sea.js"></script>
-<script src="town2.js"></script><script src="police.js"></script><script src="genkan.js"></script><script src="prologue.js"></script><script src="game.js"></script>
+<script src="town2.js"></script><script src="police.js"></script><script src="genkan.js"></script><script src="kids.js"></script><script src="prologue.js"></script><script src="game.js"></script>
 </body></html>

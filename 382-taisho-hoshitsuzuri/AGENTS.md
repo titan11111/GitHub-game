@@ -36,4 +36,4 @@
 - 神社の境内・寺の裏手など、奥へ歩ける場所を増やす。
 - 千代の両手持ち。
 
-- genkan.js（戸と室内）／prologue.js（始まりの物語）／blender/*.py → *_mesh.js（焼き込みメッシュ。再生成は python3 blender/名前.py）
+- kids.js（ふりがな・かけら・道しるべ・色の解放）／genkan.js（戸と室内）／prologue.js（始まりの物語）／blender/*.py → *_mesh.js（焼き込みメッシュ。再生成は python3 blender/名前.py）
