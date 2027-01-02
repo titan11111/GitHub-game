@@ -58,6 +58,11 @@ room('mill',{name:'水車小屋',x:-103,door:[-103,-12.2],floor:'#5a3e2c',wall:'
   /* 外で回る水車 */
   const w=mesh(g,new T.TorusGeometry(.62,.06,8,20),'#4a3020',2.55,2.25,-1.84);S.gear=w;for(let i=0;i<4;i++){const q=box(w,'#4a3020',0,0,0,1.24,.06,.05);q.rotation.z=i*PI/4}},
  use(){S.rice++;S.mill.t=.9;if(S.rice%5===0&&C.gift)C.gift();if(S.rice%5){pop(this.x,2.3,59.1,`いいぞ！ ${S.rice%5}／5`,'star')}else{heal();say('おばあさん',['ええ腰の入りじゃったねえ。つきたてを丸めたよ。','（体力がすっかり戻った。おみやげのおにぎりも、もらった）'])}}});
+/* 星見の洋館（yokan.js）：外観は田んぼ道の奥 */
+const KIT={T,box,cyl,ball,mesh,CN,PI};window.YOKAN.outside(group(-77,0,-16.6),KIT);let YK=null;
+room('yokan',{name:'星見の洋館',x:-77,door:[-77,-12.2],floor:'#6a3e22',wall:'#4a2617',who:'令嬢',act:'蓄音機を聴く',npc:{fem:true,kimono:0x7a2a4a,obi:0xc9a45c,hakama:0x2a2440,style:'hime',rib:0xd84335},nx:.95,nz:-.55,
+ deco:g=>{YK=window.YOKAN.inside(g,KIT)},
+ use(){S.disc=9;se('waltz');pop(-75.3,2,58.8,'♪','star');say('令嬢',['父が横浜から持ち帰った蓄音機ですの。','一曲、いかが？'],()=>{heal();toast('ゆったりした三拍子に、体力が戻った',2.6)})}});
 room('farm',{name:'農家',x:-90,door:[-90,-12.2],floor:'#7a5a38',wall:'#b9a488',who:'じいさま',act:'話しかける',npc:{kimono:0x6b5a4a,hakama:0x4a4238,hair:0xbfb8b0,hat:0xc9a45c},nx:1.3,
  deco:g=>{box(g,'#3a2418',-.9,.12,-.9,1.6,.24,1.2);box(g,'#1a1210',-.9,.26,-.9,1,.06,.7);ball(g,'#ff7a3a',-.9,.34,-.9,.17,true);cyl(g,'#222026',-.9,.9,-.9,.3,.35);cyl(g,'#3a2a20',-.9,2.4,-.9,.02,2.6);for(let i=0;i<5;i++)box(g,'#c9a45c',-2.8+i*.16,1.2,-1.8,.07,1.9,.07)},
  use(){if(S.got.hen)say('じいさま',['にわとりが帰ってきて、ありがたいのう。']);else if(S.hen){say('じいさま',[`まだ${S.hens.filter(h=>h.g.visible).length}羽、道で遊んどる。`])}else say('じいさま',['にわとりが3羽、あぜ道の通りへ逃げてしもうた。','近づいて、つかまえてくれんかのう。'],()=>{S.hen=1;S.hens.forEach((h,i)=>{h.g.visible=true;h.x=-96+i*9;h.z=.6+i*.7});toast('通りのにわとりをつかまえよう',2.5)})}});
@@ -98,7 +103,7 @@ const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=32;con
 const lamp=new T.PointLight(0xffb870,0,14,1.4);sc.add(lamp);
 
 Object.assign(S,{foxes,hens,floats});
-function reset(){Object.assign(S,{got:{},omi:0,paper:0,rice:0,pound:0,gong:0,swing:0,cool:0,fox:0,hen:0,fn:0,fire:0,room:null,ride:0,gh:null,rings:0,gcd:3,tram:{dir:1,wait:10,ring:0}});for(const a of[foxes,hens,floats])for(const q of a)q.g.visible=false;kasa.visible=false;show(null)}
+function reset(){Object.assign(S,{got:{},omi:0,paper:0,disc:0,rice:0,pound:0,gong:0,swing:0,cool:0,fox:0,hen:0,fn:0,fire:0,room:null,ride:0,gh:null,rings:0,gcd:3,tram:{dir:1,wait:10,ring:0}});for(const a of[foxes,hens,floats])for(const q of a)q.g.visible=false;kasa.visible=false;show(null)}
 function show(id){for(const d of doors)d.g.visible=d.id===id;const d=doors.find(d=>d.id===id);S.room=d||null;lamp.intensity=d?22:0;if(d)lamp.position.set(d.x,3,61)}
 
 /* 自転車のベル。唐傘は3回で逃げる */
@@ -142,6 +147,7 @@ function millStep(dt,t){const M3=S.mill,h=S.room.h,m=M3.man,X=S.room.x,P=1.7,was
  if(S.gear)S.gear.rotation.z=t*.8}
 function update(dt,t,px,pz,playing){
  marks.forEach((m,i)=>{m.s.position.y=m.y+Math.sin(t*2+i)*.08;const n=Math.abs(m.x-px)<22;m.s.visible=m.r.visible=n&&!C.fighting()});shine.visible=!S.got.bamboo||Math.sin(t*2)>0;
+ if(YK&&S.room&&S.room.id==='yokan'){YK.pend.rotation.z=Math.sin(t*3.14)*.22;if(S.disc>0){const n=Math.floor(S.disc*1.6);S.disc-=dt;YK.disc.rotation.y+=dt*8;if(Math.floor(S.disc*1.6)!==n)pop(-75.3+Math.random()*.6-.3,1.9,58.8,Math.random()<.5?'♪':'♫','star')}}
  if(S.room&&S.room.id==='mill')millStep(dt,t);else if(S.room){const h=S.room.h;h.pose({rx:-.3,lx:-.3,re:-.7,le:-.7,hy:Math.sin(t*.5)*.25},.1);h.wind(t,0);if(S.gear)S.gear.rotation.z=t*.8}
  S.cool=Math.max(0,S.cool-dt);S.swing=Math.max(0,S.swing-dt*.6);ringer.position.x=61+Math.sin(S.swing*14)*S.swing*.5;
  if(!playing)return;
